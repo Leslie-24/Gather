@@ -1,0 +1,260 @@
+rules_version = '2';
+
+// Gather Firestore security rules.
+// Principle: clients may only write data they own or that is low-risk and fully
+// validated here. Everything that affects other people's schedules, roles or
+// responsibilities (events, occurrences, responsibilities, memberships,
+// handovers, reports, invitations) is written exclusively by Cloud Functions.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function membershipPath(groupId) {
+      return /databases/$(database)/documents/memberships/$(groupId + '_' + uid());
+    }
+    function isMember(groupId) { return signedIn() && exists(membershipPath(groupId)); }
+    function myRole(groupId) { return get(membershipPath(groupId)).data.role; }
+    function isAdmin(groupId) { return isMember(groupId) && myRole(groupId) in ['owner', 'admin']; }
+    function isMemberUid(groupId, userId) {
+      return exists(/databases/$(database)/documents/memberships/$(groupId + '_' + userId));
+    }
+    function onlyKeys(allowed) { return request.resource.data.keys().hasOnly(allowed); }
+    function changedOnly(allowed) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed);
+    }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optStr(v, max) { return v == null || (v is string && v.size() <= max); }
+    function occurrence(occId) {
+      return get(/databases/$(database)/documents/eventOccurrences/$(occId)).data;
+    }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && uid() == userId
+        && onlyKeys(['displayName', 'email', 'photoUrl', 'bio', 'phone', 'timezone', 'notificationPrefs', 'createdAt', 'updatedAt'])
+        && str(request.resource.data.displayName, 1, 80)
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if signedIn() && uid() == userId
+        && changedOnly(['displayName', 'photoUrl', 'bio', 'phone', 'timezone', 'notificationPrefs', 'updatedAt', 'email'])
+        && str(request.resource.data.displayName, 1, 80)
+        && optStr(request.resource.data.get('bio', null), 300)
+        && optStr(request.resource.data.get('phone', null), 30)
+        && (!('email' in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.email == request.auth.token.email);
+      allow delete: if false;
+
+      match /devices/{deviceId} {
+        allow read, delete: if signedIn() && uid() == userId;
+        allow create, update: if signedIn() && uid() == userId
+          && onlyKeys(['token', 'platform', 'updatedAt'])
+          && str(request.resource.data.token, 10, 4096);
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if signedIn() && uid() == userId;
+        allow update: if signedIn() && uid() == userId && changedOnly(['read', 'readAt']);
+        allow delete: if signedIn() && uid() == userId;
+        allow create: if false; // server only
+      }
+    }
+
+    // ---------- groups ----------
+    match /groups/{groupId} {
+      allow read: if isMember(groupId);
+      allow create, delete: if false; // via createGroup / deleteGroup functions
+      allow update: if isAdmin(groupId)
+        && changedOnly(['name', 'description', 'type', 'photoUrl', 'settings', 'updatedAt'])
+        && str(request.resource.data.name, 2, 80)
+        && optStr(request.resource.data.get('description', null), 500)
+        && request.resource.data.type in ['family', 'choir', 'cooperative', 'class_committee', 'other']
+        && (!('settings' in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.settings.keys().hasOnly(['confirmationLeadHours', 'membersCanCreateEvents'])
+                && request.resource.data.settings.confirmationLeadHours is int
+                && request.resource.data.settings.confirmationLeadHours >= 1
+                && request.resource.data.settings.confirmationLeadHours <= 168));
+    }
+
+    match /memberships/{membershipId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
+      allow write: if false;
+    }
+
+    match /invitations/{inviteId} {
+      allow read: if signedIn() && (
+        isAdmin(resource.data.groupId)
+        || (resource.data.kind == 'email' && resource.data.email == request.auth.token.email.lower())
+      );
+      allow write: if false;
+    }
+
+    // ---------- events (server-managed) ----------
+    match /events/{eventId} {
+      allow read: if isMember(resource.data.groupId);
+      allow write: if false;
+    }
+    match /eventOccurrences/{occId} {
+      allow read: if isMember(resource.data.groupId);
+      allow write: if false;
+    }
+    match /responsibilities/{rid} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
+      allow write: if false;
+    }
+    match /responsibilityHandovers/{hid} {
+      allow read: if signedIn() && (resource.data.fromUserId == uid() || resource.data.toUserId == uid() || isMember(resource.data.groupId));
+      allow write: if false;
+    }
+    match /userSchedulingLocks/{userId} {
+      allow read, write: if false;
+    }
+    match /eventReports/{occId} {
+      allow read: if isMember(resource.data.groupId);
+      allow write: if false;
+    }
+    match /activityLogs/{logId} {
+      allow read: if isMember(resource.data.groupId);
+      allow write: if false;
+    }
+
+    // ---------- attendance (own RSVP) ----------
+    match /eventAttendance/{attId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
+      allow create, update: if signedIn()
+        && attId == request.resource.data.occurrenceId + '_' + uid()
+        && request.resource.data.userId == uid()
+        && isMember(request.resource.data.groupId)
+        && occurrence(request.resource.data.occurrenceId).groupId == request.resource.data.groupId
+        && occurrence(request.resource.data.occurrenceId).status == 'upcoming'
+        && request.resource.data.rsvp in ['going', 'maybe', 'declined']
+        && (request.method == 'create'
+            ? onlyKeys(['occurrenceId', 'groupId', 'userId', 'displayName', 'rsvp', 'updatedAt'])
+            : changedOnly(['rsvp', 'displayName', 'updatedAt']));
+      allow delete: if signedIn() && resource.data.userId == uid();
+    }
+
+    // ---------- tasks ----------
+    match /eventTasks/{taskId} {
+      function taskValid(d) {
+        return str(d.title, 1, 200)
+          && optStr(d.get('notes', null), 1000)
+          && d.priority in ['normal', 'critical']
+          && (d.get('assigneeId', null) == null || isMemberUid(d.groupId, d.assigneeId))
+          && (d.get('dueAt', null) == null || d.dueAt is timestamp)
+          && d.completed is bool
+          && d.updatedBy == uid();
+      }
+      function canManage(groupId, occId) {
+        return isAdmin(groupId)
+          || occurrence(occId).primaryId == uid()
+          || occurrence(occId).backupId == uid()
+          || occurrence(occId).createdBy == uid();
+      }
+      allow read: if signedIn() && (resource.data.assigneeId == uid() || isMember(resource.data.groupId));
+      allow create: if isMember(request.resource.data.groupId)
+        && occurrence(request.resource.data.occurrenceId).groupId == request.resource.data.groupId
+        && canManage(request.resource.data.groupId, request.resource.data.occurrenceId)
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.completed == false
+        && onlyKeys(['occurrenceId', 'eventId', 'groupId', 'eventTitle', 'eventStartAt', 'title', 'notes', 'assigneeId', 'assigneeName', 'dueAt', 'priority', 'completed', 'completedAt', 'completedBy', 'completedByName', 'createdBy', 'createdAt', 'updatedAt', 'updatedBy'])
+        && taskValid(request.resource.data);
+      // Managers can edit anything; the assignee may only toggle completion.
+      allow update: if isMember(resource.data.groupId)
+        && request.resource.data.groupId == resource.data.groupId
+        && request.resource.data.occurrenceId == resource.data.occurrenceId
+        && taskValid(request.resource.data)
+        && (canManage(resource.data.groupId, resource.data.occurrenceId)
+            || (resource.data.assigneeId == uid()
+                && changedOnly(['completed', 'completedAt', 'completedBy', 'completedByName', 'updatedAt', 'updatedBy'])));
+      allow delete: if isMember(resource.data.groupId) && canManage(resource.data.groupId, resource.data.occurrenceId);
+    }
+
+    // ---------- feedback ----------
+    match /eventFeedback/{fid} {
+      allow read: if isMember(resource.data.groupId);
+      allow create, update: if signedIn()
+        && fid == request.resource.data.occurrenceId + '_' + uid()
+        && request.resource.data.userId == uid()
+        && isMember(request.resource.data.groupId)
+        && occurrence(request.resource.data.occurrenceId).groupId == request.resource.data.groupId
+        && occurrence(request.resource.data.occurrenceId).status == 'completed'
+        && onlyKeys(['occurrenceId', 'groupId', 'userId', 'displayName', 'rating', 'comment', 'createdAt', 'updatedAt'])
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && optStr(request.resource.data.get('comment', null), 1000);
+      allow delete: if signedIn() && resource.data.userId == uid();
+    }
+
+    // ---------- availability ----------
+    match /memberAvailability/{userId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid() == userId
+        && (request.method == 'delete'
+            || (onlyKeys(['timezone', 'windows', 'updatedAt']) && request.resource.data.windows is map
+                && request.resource.data.windows.size() <= 7));
+    }
+    match /availabilityProposals/{pid} {
+      allow read: if isMember(resource.data.groupId);
+      allow create: if false; // createAvailabilityProposal function
+      allow update: if (isAdmin(resource.data.groupId) || resource.data.createdBy == uid())
+        && changedOnly(['status', 'deadline'])
+        && request.resource.data.status in ['open', 'closed'];
+      allow delete: if isAdmin(resource.data.groupId) || (signedIn() && resource.data.createdBy == uid());
+    }
+    match /availabilityResponses/{rid} {
+      allow read: if isMember(resource.data.groupId);
+      allow create, update: if signedIn()
+        && rid == request.resource.data.proposalId + '_' + uid()
+        && request.resource.data.userId == uid()
+        && isMember(request.resource.data.groupId)
+        && get(/databases/$(database)/documents/availabilityProposals/$(request.resource.data.proposalId)).data.groupId == request.resource.data.groupId
+        && get(/databases/$(database)/documents/availabilityProposals/$(request.resource.data.proposalId)).data.status == 'open'
+        && onlyKeys(['proposalId', 'groupId', 'userId', 'displayName', 'answers', 'updatedAt'])
+        && request.resource.data.answers is map && request.resource.data.answers.size() <= 20;
+      allow delete: if signedIn() && resource.data.userId == uid();
+    }
+
+    // ---------- announcements ----------
+    match /announcements/{aid} {
+      // Announcements are visible to the whole group (rules must be provable for list
+      // queries); "selected" audiences control who is notified and asked to acknowledge.
+      function canSee(d) { return isMember(d.groupId); }
+      function annValid(d) {
+        return str(d.title, 2, 120) && str(d.body, 1, 4000)
+          && d.requireAck is bool && d.pinned is bool
+          && d.audience in ['all', 'selected']
+          && d.targetUserIds is list && d.targetUserIds.size() <= 100
+          && (d.audience == 'all' || d.targetUserIds.size() > 0);
+      }
+      allow read: if signedIn() && canSee(resource.data);
+      allow create: if isAdmin(request.resource.data.groupId)
+        && request.resource.data.authorId == uid()
+        && onlyKeys(['groupId', 'groupName', 'title', 'body', 'authorId', 'authorName', 'requireAck', 'audience', 'targetUserIds', 'pinned', 'eventId', 'createdAt', 'updatedAt', 'seenCount', 'ackCount', 'targetCount', 'ackReminderSent'])
+        && request.resource.data.seenCount == 0 && request.resource.data.ackCount == 0
+        && request.resource.data.ackReminderSent == false
+        && annValid(request.resource.data);
+      allow update: if isAdmin(resource.data.groupId)
+        && changedOnly(['title', 'body', 'requireAck', 'pinned', 'updatedAt'])
+        && annValid(request.resource.data);
+      allow delete: if isAdmin(resource.data.groupId) || (signedIn() && resource.data.authorId == uid());
+    }
+    match /announcementReceipts/{rid} {
+      function ann(aid) { return get(/databases/$(database)/documents/announcements/$(aid)).data; }
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin(resource.data.groupId));
+      allow create: if signedIn()
+        && rid == request.resource.data.announcementId + '_' + uid()
+        && request.resource.data.userId == uid()
+        && ann(request.resource.data.announcementId).groupId == request.resource.data.groupId
+        && isMember(request.resource.data.groupId)
+        && onlyKeys(['announcementId', 'groupId', 'userId', 'displayName', 'seen', 'seenAt', 'acknowledged', 'acknowledgedAt'])
+        && request.resource.data.seen == true
+        && request.resource.data.acknowledged is bool;
+      // Acknowledgment is one-way: it can be set but not withdrawn.
+      allow update: if signedIn() && resource.data.userId == uid()
+        && changedOnly(['acknowledged', 'acknowledgedAt'])
+        && request.resource.data.acknowledged == true;
+      allow delete: if false;
+    }
+  }
+}

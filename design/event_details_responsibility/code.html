@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-surface": "#171d1a", "on-primary-fixed-variant": "#264e3d", "on-tertiary": "#ffffff", "inverse-surface": "#2c322f", "surface": "#f5fbf6", "secondary": "#516352", "error": "#ba1a1a", "tertiary": "#4a2500", "on-primary-container": "#91bba6", "on-primary-fixed": "#002115", "surface-tint": "#3e6654", "primary-container": "#244c3b", "secondary-container": "#d4e8d2", "on-error-container": "#93000a", "primary-fixed-dim": "#a5d0ba", "tertiary-container": "#6b3700", "on-primary": "#ffffff", "on-background": "#171d1a", "surface-container-low": "#eff5f0", "outline-variant": "#c1c8c2", "surface-bright": "#f5fbf6", "surface-dim": "#d6dbd7", "on-secondary": "#ffffff", "surface-container-lowest": "#ffffff", "outline": "#717974", "surface-container-high": "#e4eae5", "secondary-fixed": "#d4e8d2", "surface-variant": "#dee4df", "primary": "#0a3526", "on-secondary-fixed": "#0f1f12", "tertiary-fixed-dim": "#ffb77d", "tertiary-fixed": "#ffdcc3", "on-secondary-fixed-variant": "#3a4b3b", "secondary-fixed-dim": "#b8ccb7", "on-tertiary-fixed-variant": "#6e3900", "surface-container": "#e9efea", "on-tertiary-fixed": "#2f1500", "background": "#f5fbf6", "inverse-primary": "#a5d0ba", "on-secondary-container": "#576958", "inverse-on-surface": "#ecf2ed", "on-tertiary-container": "#ff993b", "primary-fixed": "#c0ecd5", "on-error": "#ffffff", "on-surface-variant": "#414844", "surface-container-highest": "#dee4df", "error-container": "#ffdad6" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1.25rem", "space-md": "1rem", "gutter": "1rem", "space-xl": "1.75rem", "margin-sm": "1rem", "gutter-sm": "0.75rem", "space-lg": "1.25rem", "space-xs": "0.25rem", "space-sm": "0.5rem" }, fontFamily: { "label-lg": ["Manrope"], "headline-md": ["Manrope"], "headline-lg": ["Manrope"], "mono-time": ["Manrope"], "label-sm": ["Manrope"], "body-lg": ["Manrope"], "body-md": ["Manrope"], "headline-sm": ["Manrope"], "label-md": ["Manrope"], "headline-xl": ["Manrope"], "body-sm": ["Manrope"] }, fontSize: { "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "mono-time": ["13px", { "lineHeight": "16px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(36,76,59,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 -ml-2 flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back_ios_new</span></button><img alt="Gather Botanical Emblem" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Vwtedr2xZfwDYSWWgSBgcwWmEcD6d1EY2IVorD92eWiDJIW1pmXl237JJGLyOs9KKWkR1NBkH7pztzsajYe7lu29rHglrV3ldGPsNe2wa7M_lQTHVzXY1D8EiudGnVJC7MdD5iKmnhEwhTe0zlWEv2Abt4_mwejC0i4O6lasjItij59r-4L1i_I7mdOawPofy-oMt7b3_JmWOa4Skz1dyD8phF_-fQiA0Tz6MHG-NL"/><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Event Details</h1></div><div class="flex items-center"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHTJUKUz0fkalcBnZezNMApLViatVW355ZYUPvugp4fr1wt1bdT9mZda1TIjSn6oWQtKk6j6OyTDKHrnUClLkyEHObs6xU64r-LH_2ywP62yJu4hqybFOxhuJ_7sNeUBU2Uo5q3Wv8C__CM2EfWfb6ALp4fjeZJ8tAV2QBZldtD1xSFDDxexMcWpT3ZSEvfXdRW0dvEcSi-Xcxc73HottnQU4rHdaXvapd2Vnz4RI"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full px-margin pb-28 gap-space-md">
+<!-- Pinned Operational Notice Banner -->
+<div class="relative overflow-hidden bg-tertiary-fixed text-on-tertiary-fixed rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">push_pin</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs mb-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-tertiary-fixed-variant">Pinned Notice</span>
+<span class="font-mono-time text-mono-time text-on-tertiary-fixed-variant">Updated 2h ago</span>
+</div>
+<p class="font-body-md text-body-md font-medium text-on-tertiary-fixed leading-snug">
+          Rehearsal moved from room 4 to Main Sanctuary due to floor polish.
+        </p>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-tertiary-fixed-variant">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container">verified</span>
+<span class="font-label-md text-label-md font-semibold">14/18 read receipted</span>
+</div>
+<button class="font-label-md text-label-md text-tertiary-container hover:underline font-bold flex items-center gap-0.5" type="button">
+<span>View Receipts</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Event Header & Meta Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]">groups</span>
+          Sunday Choir (18 members)
+        </span>
+<span class="font-mono-time text-mono-time text-secondary px-2 py-0.5 rounded bg-surface-container-low">
+          2.5 hrs session
+        </span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight mt-1">
+        Sunday Choir Autumn Rehearsal
+      </h2>
+<p class="font-body-sm text-body-sm text-secondary">
+        Preparation for the Advent prelude chorale and quartet harmonies.
+      </p>
+</div>
+<!-- Date, Time, Location Strip -->
+<div class="grid grid-cols-1 gap-space-sm bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">calendar_today</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Date &amp; Schedule</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">
+            Sunday, Oct 27, 2024 • 10:00 AM – 12:30 PM
+          </span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">location_on</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Location</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">
+              St. Michael's Sanctuary Hall B
+            </span>
+</div>
+</div>
+<a class="shrink-0 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1 hover:bg-surface-variant transition-colors" href="#map">
+<span>Map</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+</div>
+<!-- Mini Static Map Preview -->
+<div class="w-full h-24 rounded-lg bg-cover bg-center overflow-hidden relative shadow-inner" data-location="St. Michaels Church, Main Sanctuary" style="background-image: url('https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg')">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent flex items-end p-2">
+<span class="font-label-sm text-label-sm text-on-primary bg-primary/70 backdrop-blur-md px-2 py-0.5 rounded-full">Sanctuary Nave &amp; Organ Loft</span>
+</div>
+</div>
+</div>
+<!-- Responsibility & Accountability Hub (Core Gather Architectural Pillar) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md relative overflow-hidden">
+<!-- Coordination rail indicator -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Accountability Hub</h3>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider bg-secondary-container px-2 py-0.5 rounded-full">Guaranteed Custody</span>
+</div>
+<!-- Active Responsible Pair Cards -->
+<div class="flex flex-col gap-space-sm">
+<!-- Primary Custodian -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative shrink-0">
+<img class="w-11 h-11 rounded-full object-cover" data-alt="Warm photographic portrait of Elena Rostova, a poised adult with soft lighting, wearing an olive knit sweater with a friendly expression in a sunlit choir studio room." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoTrSvtN6QU38RSWBX2FujugDTx6BdR_CT7m_KghivRTzveKE3ldWAQuyQ3y5dUlmBkNL-ZLQLLEdGm4DKeKjTOyJAJRrz15BIK-5roEY8x70rsQDfhsCFxRnXtJsC08Us_fuemxte55vS8fqKmCqKzqiJW3qRINorSw5rdPLaHSTyVRzBV9v0oEU8JYWFSMyGiau-MeCT0b8YCqDgSToTD8GDPoRYtokMUHgwua4"/>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[10px]">
+<span class="material-symbols-outlined text-[11px]">shield_person</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md font-bold text-on-surface truncate">Elena Rostova</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container-highest text-secondary">You</span>
+</div>
+<span class="font-label-md text-label-md text-secondary">Primary Coordinator</span>
+</div>
+</div>
+<span class="shrink-0 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+          Prepared
+        </span>
+</div>
+<!-- Backup Custodian -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative shrink-0">
+<img class="w-11 h-11 rounded-full object-cover" data-alt="Candid, warm portrait of David Kim smiling calmly, dressed in a charcoal casual collared shirt against a muted architectural studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANUUbqRlWzVXyy3rknvA4i1aGDvDq2FBfm9imVxIN139mOaTQhXQE9VqEaRJ4rVcIl00-TTLPGxMEeeJ6ibc1LnAyKn_ieph4J68bEICRVbgBEfJlXjH50cJDjgKPB-5QTMnQNv6dYIOU3ekIZaBpdjomYGoW8iuMwp8-iF5y7MM5mlMpDJE4L3EmDza24HwPMycGLwiD1uxpv7up-WDsLwE1x1DHcnVy8FfPXayg"/>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[10px]">
+<span class="material-symbols-outlined text-[11px]">support_agent</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">David Kim</span>
+<span class="font-label-md text-label-md text-secondary">Designated Backup</span>
+</div>
+</div>
+<span class="shrink-0 px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-label-md text-label-md font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">hourglass_top</span>
+          Standing by
+        </span>
+</div>
+</div>
+<!-- Handover Trigger & Safeguard details -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<button class="w-full h-11 px-space-md rounded-xl bg-surface-container-high text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-surface-variant active:scale-[0.98] transition-all" id="transferModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+        Transfer Responsibility
+      </button>
+<div class="flex items-start gap-2 p-2.5 rounded-lg bg-surface-container-lowest text-secondary">
+<span class="material-symbols-outlined text-[16px] text-primary-container shrink-0 mt-0.5">verified_user</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="font-semibold text-on-surface">Automatic Rescue Armed:</strong> If unconfirmed 24h prior to start (Saturday 10:00 AM), custody transfers directly to David Kim with SMS emergency ping.
+        </p>
+</div>
+</div>
+</div>
+<!-- RSVP & Attendance Overview -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">RSVP &amp; Headcount</h3>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">18 Total</span>
+</div>
+<button class="font-label-md text-label-md text-primary font-semibold hover:underline" type="button">Manage All</button>
+</div>
+<!-- Visual attendance breakdown pills -->
+<div class="grid grid-cols-3 gap-space-xs">
+<div class="bg-surface-container-low rounded-lg p-2 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">15</span>
+<span class="font-label-sm text-label-sm text-secondary">Attending</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-2 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-bold">2</span>
+<span class="font-label-sm text-label-sm text-secondary">Tentative</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-2 flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-outline font-bold">1</span>
+<span class="font-label-sm text-label-sm text-secondary">Declined</span>
+</div>
+</div>
+<!-- Attendee Faces Cluster -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center -space-x-2 overflow-hidden">
+<img class="w-8 h-8 rounded-full object-cover shadow-sm bg-surface" data-alt="Portrait photo of Clara Zhou, soprano section leader smiling warmly, natural ambient sunlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8_9CC1C4rP7ciSNPqKCMeElHN3tsQYwbTnK6KqCZjtRKBeL1E3qObdJgKTnqwahqtHNbMth8QDQjfiMvTr17p_Ryxzks-riqWgmdDnIjRjXCi7b9DBOpMN3sfRajwlF_Gbvt2ZZ-q0KJx4TYltsvyD8TMuzv-8l-w_hsZgu7agukSBZDgL1N48R0zX_3-jGpDu_5Kv6-VToKuRMq8ecMAd31prIIRrqc0BPsyeNk"/>
+<img class="w-8 h-8 rounded-full object-cover shadow-sm bg-surface" data-alt="Portrait photo of Mateo Hernandez, tenor soloist with glasses, candid expression in quiet hall setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbeIrZlJe6TYrQ68ShWRR_VcV-_4rTH_a0mVx5ZvqnB7tyP_c_xUw2E0YyzQwGqT4EO5CLakmzPShlAj-Jm5tcMqJ7eSgF7vJGQesQ6sxVuCzPt7KTnAMPayjCPUIX1N_gY9weMSaQabJRvQXQzLbGAXJ4ypDTNzaGeMM8tO65GSdf4rTZYjShHBZ2RmqGQsZ_UBm5ipFHBUHiJM3jjoi0_vTMSmr0wPu3cUIZ8rQ"/>
+<img class="w-8 h-8 rounded-full object-cover shadow-sm bg-surface" data-alt="Portrait of Sarah Jenkins, alto section coordinator, softly styled hair and navy blazer." src="https://lh3.googleusercontent.com/aida-public/AB6AXuACP0Eu_1cP57KW3-5tfwzhWUePCv8z-r8TndMf9waVIaJO_-QF353txZ_FdK-Ty7K8_POVpO9Yi7oAHrLL0O1EblSEvDeBGSaMPm6SyhcnwZoLWn-CIvVUHccN70rS4iHCqc1ebMBnMrJJ0v1z3lKewALBQBfgzKwIeYFRzsd21uiD9XgsPzELfrfGat25zSilg0aGJUnoHpsNUwNOqZ5G3uJPkzBCrNtRex1yNj4"/>
+<img class="w-8 h-8 rounded-full object-cover shadow-sm bg-surface" data-alt="Portrait of Marcus Vance, bass section singer, gentle smile and dark turtleneck." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg4zKUsgkUxsNC9JVOJjuAOPQhMD2i_MzzyLH3LE82Ijh1uyeKcgvNUwynVXjzCB-fo1HkVES414QX_D8w4az-xVLU0T3KrHyzvjzn6ycGkJAqiFmrbm01xssCxaOwHv0RNtMUnbyMqCOsHPs4HQRccNSeqmbkOyv9uuMhT5BTCatesrXPPALEXgbql_U6nBcTYrwpaZxgtcvgJ3Zc31iCib1l-fpNTla_sgJV0yM"/>
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm flex items-center justify-center font-bold shadow-sm">
+          +11
+        </div>
+</div>
+<span class="font-body-sm text-body-sm text-secondary">
+        Quorum achieved (83%)
+      </span>
+</div>
+</div>
+<!-- Event Task Checklist & Progress -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Event Readiness</h3>
+<span class="font-body-sm text-body-sm text-secondary">Handover checklist for rehearsal day</span>
+</div>
+<span class="font-mono-time text-mono-time font-bold text-primary bg-secondary-container px-2.5 py-1 rounded-full" id="taskScore">
+        4 / 6 Done (67%)
+      </span>
+</div>
+<!-- Progress Meter -->
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-300" id="progressBar" style="width: 67%;"></div>
+</div>
+<!-- Checklist items -->
+<div class="flex flex-col gap-space-sm" id="taskList">
+<!-- Item 1 (Done) -->
+<label class="group flex items-start gap-space-sm p-2 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer">
+<input checked="" class="task-checkbox mt-1 w-5 h-5 rounded accent-[#244C3B] cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0 flex flex-col">
+<span class="task-label font-body-md text-body-md text-on-surface-variant line-through truncate font-medium">
+            Print hymn booklets &amp; vocal scores
+          </span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary">Elena Rostova</span>
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Done Friday</span>
+</div>
+</div>
+</label>
+<!-- Item 2 (Done) -->
+<label class="group flex items-start gap-space-sm p-2 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer">
+<input checked="" class="task-checkbox mt-1 w-5 h-5 rounded accent-[#244C3B] cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0 flex flex-col">
+<span class="task-label font-body-md text-body-md text-on-surface-variant line-through truncate font-medium">
+            Confirm organist tuning availability
+          </span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary">David Kim</span>
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Confirmed</span>
+</div>
+</div>
+</label>
+<!-- Item 3 (Done) -->
+<label class="group flex items-start gap-space-sm p-2 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer">
+<input checked="" class="task-checkbox mt-1 w-5 h-5 rounded accent-[#244C3B] cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0 flex flex-col">
+<span class="task-label font-body-md text-body-md text-on-surface-variant line-through truncate font-medium">
+            Unlock Sanctuary Hall B early
+          </span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary">Elena Rostova</span>
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Key secured</span>
+</div>
+</div>
+</label>
+<!-- Item 4 (Pending) -->
+<label class="group flex items-start gap-space-sm p-2 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer">
+<input class="task-checkbox mt-1 w-5 h-5 rounded accent-[#244C3B] cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0 flex flex-col">
+<span class="task-label font-body-md text-body-md text-on-surface font-semibold truncate">
+            Set up audio stands &amp; mics
+          </span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary">Mateo Hernandez</span>
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+<span class="font-mono-time text-mono-time text-tertiary-container font-semibold">Due Sun 9:15 AM</span>
+</div>
+</div>
+</label>
+<!-- Item 5 (Pending) -->
+<label class="group flex items-start gap-space-sm p-2 rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer">
+<input class="task-checkbox mt-1 w-5 h-5 rounded accent-[#244C3B] cursor-pointer" type="checkbox"/>
+<div class="flex-1 min-w-0 flex flex-col">
+<span class="task-label font-body-md text-body-md text-on-surface font-semibold truncate">
+            Prepare herbal tea station
+          </span>
+<div class="flex items-center gap-space-xs mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary">Clara Zhou</span>
+<span class="w-1 h-1 rounded-full bg-secondary"></span>
+<span class="font-mono-time text-mono-time text-secondary">Due Sun 9:45 AM</span>
+</div>
+</div>
+</label>
+</div>
+<!-- Add Task Quick Action -->
+<button class="w-full py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+      + Add Event Task
+    </button>
+</div>
+<!-- Rehearsal Harmony Notes / Tactile Attachment Module -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase font-bold text-secondary tracking-wider">Attached Repertoire</span>
+<span class="font-label-md text-label-md text-primary font-semibold">3 PDFs</span>
+</div>
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">music_note</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-body-md text-body-md font-bold text-on-surface truncate block">Fauré Requiem - In Paradisum.pdf</span>
+<span class="font-mono-time text-mono-time text-secondary">2.4 MB • Updated for Soprano II solo</span>
+</div>
+<button aria-label="Download repertoire sheet" class="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+</button>
+</div>
+</div>
+<!-- Docked Bottom Floating Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 p-space-md bg-surface-container-lowest/90 backdrop-blur-xl shadow-lg z-40 max-w-lg mx-auto flex flex-col gap-space-xs">
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform" id="markCompleteBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">task_alt</span>
+      Mark Event Complete &amp; File Report
+    </button>
+<div class="flex gap-space-xs">
+<button class="flex-1 h-10 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+        Edit Event Details
+      </button>
+<button aria-label="Share Event Details" class="w-10 h-10 rounded-xl bg-surface-container text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">ios_share</span>
+</button>
+</div>
+</div>
+<!-- Modal: Responsibility Handover Drawer (Hidden by default, triggered via JS) -->
+<div aria-modal="true" class="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 flex items-end justify-center hidden" id="transferModal" role="dialog">
+<div class="w-full max-w-lg bg-surface-container-lowest rounded-t-2xl p-space-lg flex flex-col gap-space-md shadow-2xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">swap_horiz</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Transfer Event Custody</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-variant" id="closeModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-secondary">
+        Select a verified standby custodian. Once accepted, they receive full key codes, attendance administration, and rescue trigger priority.
+      </p>
+<div class="flex flex-col gap-space-xs">
+<label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer">
+<div class="flex items-center gap-space-sm">
+<input checked="" class="accent-[#244C3B]" name="custodian" type="radio"/>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-surface">David Kim</span>
+<span class="font-label-sm text-label-sm text-secondary">Primary Backup • Organ Tuning Verified</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">READY</span>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low cursor-pointer">
+<div class="flex items-center gap-space-sm">
+<input class="accent-[#244C3B]" name="custodian" type="radio"/>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-surface">Clara Zhou</span>
+<span class="font-label-sm text-label-sm text-secondary">Soprano Section Leader</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-medium">AVAILABLE</span>
+</label>
+</div>
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow" id="confirmTransferBtn" type="button">
+        Confirm Handover to David Kim
+      </button>
+</div>
+</div>
+</div>
+<script>
+  // Dynamic interactive checklist and task tally
+  const checkboxes = document.querySelectorAll('.task-checkbox');
+  const taskScore = document.getElementById('taskScore');
+  const progressBar = document.getElementById('progressBar');
+
+  function updateChecklist() {
+    const total = checkboxes.length;
+    let completed = 0;
+    checkboxes.forEach(box => {
+      const label = box.parentElement.querySelector('.task-label');
+      if (box.checked) {
+        completed++;
+        label.classList.add('line-through', 'text-on-surface-variant');
+        label.classList.remove('text-on-surface', 'font-semibold');
+      } else {
+        label.classList.remove('line-through', 'text-on-surface-variant');
+        label.classList.add('text-on-surface', 'font-semibold');
+      }
+    });
+    const percentage = Math.round((completed / total) * 100);
+    taskScore.textContent = `${completed} / ${total} Done (${percentage}%)`;
+    progressBar.style.width = `${percentage}%`;
+  }
+
+  checkboxes.forEach(box => box.addEventListener('change', updateChecklist));
+
+  // Modal interactions
+  const transferModalBtn = document.getElementById('transferModalBtn');
+  const transferModal = document.getElementById('transferModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const confirmTransferBtn = document.getElementById('confirmTransferBtn');
+  const markCompleteBtn = document.getElementById('markCompleteBtn');
+
+  if (transferModalBtn && transferModal) {
+    transferModalBtn.addEventListener('click', () => {
+      transferModal.classList.remove('hidden');
+    });
+    closeModalBtn.addEventListener('click', () => {
+      transferModal.classList.add('hidden');
+    });
+    confirmTransferBtn.addEventListener('click', () => {
+      transferModal.classList.add('hidden');
+      alert('Custody request transmitted to David Kim. Awaiting mutual signature.');
+    });
+  }
+
+  if (markCompleteBtn) {
+    markCompleteBtn.addEventListener('click', () => {
+      markCompleteBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check</span> Report Filed & Archived';
+      markCompleteBtn.classList.replace('bg-primary', 'bg-secondary');
+    });
+  }
+</script></main></body></html>

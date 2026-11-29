@@ -1,0 +1,5 @@
+# Copy to android/key.properties (git-ignored) to sign release builds.
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=gather
+storeFile=C:/Users/you/keys/gather-release.jks

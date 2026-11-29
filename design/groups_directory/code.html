@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-surface": "#171d1a", "on-primary-fixed-variant": "#264e3d", "on-tertiary": "#ffffff", "inverse-surface": "#2c322f", "surface": "#f5fbf6", "secondary": "#516352", "error": "#ba1a1a", "tertiary": "#4a2500", "on-primary-container": "#91bba6", "on-primary-fixed": "#002115", "surface-tint": "#3e6654", "primary-container": "#244c3b", "secondary-container": "#d4e8d2", "on-error-container": "#93000a", "primary-fixed-dim": "#a5d0ba", "tertiary-container": "#6b3700", "on-primary": "#ffffff", "on-background": "#171d1a", "surface-container-low": "#eff5f0", "outline-variant": "#c1c8c2", "surface-bright": "#f5fbf6", "surface-dim": "#d6dbd7", "on-secondary": "#ffffff", "surface-container-lowest": "#ffffff", "outline": "#717974", "surface-container-high": "#e4eae5", "secondary-fixed": "#d4e8d2", "surface-variant": "#dee4df", "primary": "#0a3526", "on-secondary-fixed": "#0f1f12", "tertiary-fixed-dim": "#ffb77d", "tertiary-fixed": "#ffdcc3", "on-secondary-fixed-variant": "#3a4b3b", "secondary-fixed-dim": "#b8ccb7", "on-tertiary-fixed-variant": "#6e3900", "surface-container": "#e9efea", "on-tertiary-fixed": "#2f1500", "background": "#f5fbf6", "inverse-primary": "#a5d0ba", "on-secondary-container": "#576958", "inverse-on-surface": "#ecf2ed", "on-tertiary-container": "#ff993b", "primary-fixed": "#c0ecd5", "on-error": "#ffffff", "on-surface-variant": "#414844", "surface-container-highest": "#dee4df", "error-container": "#ffdad6" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1.25rem", "space-md": "1rem", "gutter": "1rem", "space-xl": "1.75rem", "margin-sm": "1rem", "gutter-sm": "0.75rem", "space-lg": "1.25rem", "space-xs": "0.25rem", "space-sm": "0.5rem" }, fontFamily: { "label-lg": ["Manrope"], "headline-md": ["Manrope"], "headline-lg": ["Manrope"], "mono-time": ["Manrope"], "label-sm": ["Manrope"], "body-lg": ["Manrope"], "body-md": ["Manrope"], "headline-sm": ["Manrope"], "label-md": ["Manrope"], "headline-xl": ["Manrope"], "body-sm": ["Manrope"] }, fontSize: { "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "mono-time": ["13px", { "lineHeight": "16px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(36,76,59,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Gather Botanical Emblem" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Vwtedr2xZfwDYSWWgSBgcwWmEcD6d1EY2IVorD92eWiDJIW1pmXl237JJGLyOs9KKWkR1NBkH7pztzsajYe7lu29rHglrV3ldGPsNe2wa7M_lQTHVzXY1D8EiudGnVJC7MdD5iKmnhEwhTe0zlWEv2Abt4_mwejC0i4O6lasjItij59r-4L1i_I7mdOawPofy-oMt7b3_JmWOa4Skz1dyD8phF_-fQiA0Tz6MHG-NL"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary leading-none tracking-tight">Gather</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Groups</span></div></div><div class="flex items-center gap-space-xs"><button aria-label="Notifications" class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHTJUKUz0fkalcBnZezNMApLViatVW355ZYUPvugp4fr1wt1bdT9mZda1TIjSn6oWQtKk6j6OyTDKHrnUClLkyEHObs6xU64r-LH_2ywP62yJu4hqybFOxhuJ_7sNeUBU2Uo5q3Wv8C__CM2EfWfb6ALp4fjeZJ8tAV2QBZldtD1xSFDDxexMcWpT3ZSEvfXdRW0dvEcSi-Xcxc73HottnQU4rHdaXvapd2Vnz4RI"/></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full px-margin pb-10 gap-space-lg">
+<!-- Search & Action Strip -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-12 pl-11 pr-4 bg-surface-container-lowest text-on-surface rounded-xl font-body-md text-body-md shadow-sm placeholder:text-outline focus:outline-none focus:bg-surface-container-low transition-colors" id="group-search" placeholder="Filter groups, roles, members..." type="text"/>
+</div>
+<button class="h-12 px-4 bg-primary text-on-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition-transform shrink-0" id="new-group-btn">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>New Group</span>
+</button>
+</div>
+<!-- Segmented Tab Navigation -->
+<div class="p-1 bg-surface-container rounded-xl flex items-center gap-1">
+<button class="flex-1 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-lg text-label-lg text-center shadow-sm transition-all" id="tab-my-groups">
+      My Groups <span class="ml-1 text-label-sm font-label-sm px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">4</span>
+</button>
+<button class="flex-1 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg text-center transition-all flex items-center justify-center gap-1.5" id="tab-invites">
+<span>Invites</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm">1 pending</span>
+</button>
+</div>
+<!-- Pending Invite Banner (Conditional preview) -->
+<div class="bg-tertiary-fixed text-on-tertiary-fixed p-4 rounded-xl flex items-start gap-3 shadow-sm transition-opacity" id="invite-banner">
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">mark_email_unread</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h4 class="font-headline-sm text-headline-sm text-on-tertiary-fixed truncate">Oakridge Chamber Collective</h4>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary-container/15 text-on-tertiary-fixed font-semibold shrink-0">Invited 2h ago</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-tertiary-fixed-variant mt-0.5">Julian Vance invited you as Guest Cellist for the Winter Recital sequence.</p>
+<div class="flex items-center gap-2 mt-3">
+<button class="h-8 px-3.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md shadow-sm active:scale-95 transition-transform">Accept</button>
+<button class="h-8 px-3 bg-surface-container-lowest/80 text-on-surface-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-lowest active:scale-95 transition-all">Decline</button>
+</div>
+</div>
+</div>
+<!-- Groups Directory Stack -->
+<div class="flex flex-col gap-space-md" id="groups-container">
+<!-- Card 1: Sunday Choir -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-3 relative overflow-hidden transition-all hover:shadow-md">
+<!-- Left Edge Category Rail (Sage Green) -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary-fixed-dim"></div>
+<div class="flex items-start justify-between gap-2 pl-2">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Community &amp; Arts • 18 members</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-0.5 truncate">Sunday Choir</h3>
+</div>
+<!-- Group Reliability Pill -->
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="font-label-sm text-label-sm font-bold">96% Reliable</span>
+</div>
+</div>
+<!-- Next Scheduled Movement -->
+<div class="ml-2 bg-surface-container-low p-3 rounded-lg flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary/15 flex items-center justify-center shrink-0 text-secondary">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase text-outline">Next Movement</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Autumn Rehearsal</span>
+<span class="font-mono-time text-mono-time text-on-surface-variant">Sun Oct 27 • 10:00 AM</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">arrow_forward</span>
+</div>
+<!-- Responsibility & Member Cluster -->
+<div class="flex items-center justify-between pl-2 pt-1">
+<div class="flex items-center gap-2">
+<!-- Active Responsibility Badge -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-on-primary">
+<span class="w-2 h-2 rounded-full bg-primary-fixed"></span>
+<span class="font-label-sm text-label-sm">Elena (You) is Lead</span>
+</div>
+</div>
+<!-- Avatars Stack -->
+<div class="flex items-center -space-x-2">
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait photo of a young alto vocalist smiling warmly with soft studio lighting and earth-toned attire" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgbx7qXnRasw4pCkFskhE20pDiimo871I_b4cnRtE4k3Fnnwkv9dL3RDwj2voYmwDZ32Gkt07u0b5LcybGHECJSbAHR3qJ3lWdI8kWHC9u71NLVZkJXZ-FaS7IBTfmiER5aclomWF33FBMv69WnkErgM-zW6rPKpwPyo7hvPLe0rBi54mjhMwJm2giRET8SmqeGB-eRGvKAgE62k-_XrkXaLkzSzRefPEJJ1ERwFw"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait of a tenor singer with glasses in a cozy rehearsal room with warm ambient morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxn_E8V0XrGHrLd5FJcJZhC0WcRF3rY4BzqqdwoZexPTLaiyOMppJ15Ht_QfmTtOC8WKwY6QBdK_gstRPQETVSmtxynhGckUUQdz9InJ0IH6KLUNsnaTCLdNKvyhQlx7m7XImT1f054i7DK-n4zeKkykuzrMpSUkH8BP5d1ziWI2NaWh1Fc_a72oUl3AIU6vE1LzXgHJwOkjoAcpqDiq_kGQpZqCF5wyv8danVLLw"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Close-up headshot of an expressive choir member smiling softly with organic green backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDojnu-VFkkRHw8r4nR5aC6Qr-l0owJPxJyprNuttVowJ4YpITpjvW-CvMSA4rKxuAJTYJno5a-sus-K5VfghBpST02-LpX8okSsO-Xy7_pg6hTc3VsAnY-ErjMbRNDxjhAb3BU5Hw1QdM2paACxjui3qj94r6Pp-dUJz1GDKNCHQ9iRCMNfuN2pTmsKCz7PlmcK1fmQg6jV3K0EpA_W9cWHleZz2ivE5fiV_tqw1w"/>
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm font-semibold">
+            +15
+          </div>
+</div>
+</div>
+</article>
+<!-- Card 2: Rostov Family Circle -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-3 relative overflow-hidden transition-all hover:shadow-md">
+<!-- Left Edge Category Rail (Deep Forest Green) -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
+<div class="flex items-start justify-between gap-2 pl-2">
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Family • 6 members</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-0.5 truncate">Rostov Family Circle</h3>
+</div>
+<!-- Perfect Reliability -->
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-label-sm font-bold">100% On-Time</span>
+</div>
+</div>
+<!-- Next Scheduled Movement -->
+<div class="ml-2 bg-surface-container-low p-3 rounded-lg flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[18px]">restaurant</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase text-outline">Upcoming Gathering</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Thanksgiving Planning Dinner</span>
+<span class="font-mono-time text-mono-time text-on-surface-variant">Thu Oct 24 • 7:00 PM</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">arrow_forward</span>
+</div>
+<!-- Responsibility & Member Cluster -->
+<div class="flex items-center justify-between pl-2 pt-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[14px]">home</span>
+<span class="font-label-sm text-label-sm">Elena is Host</span>
+</div>
+<div class="flex items-center -space-x-2">
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait of an elderly grandfather smiling warmly on a sunlit veranda with linen textures and warm beige tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6p1NHngaZkLx6BebQbCfv1Pisxldz2Dpn4fC0V_uFaHwnG4YN8A_gpYAoWYLyd8T95EqC50QRy8KxCaYcUcurL7VJKMH_Lo3iO76w2qcXCdhWbc0yCVinLE1UrPfxh0DXAFzgWkjnqQpFVfyheYA5d5grvZTE3gWBsJNDQKZjPJbaLgNIyEQDgA5HUsRTbPc0FXObmLctytJFKev9MKJIdVLMWoLUIjDTVq8zNMU"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait of a young woman laughing gently outdoors with muted forest tones and clean typography aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1SAqLvoc1OJl23T8bC62dJ7W9rGFWh7ZqpcoTBArfkT_aUtyS_2dJthbsI2qaZSpE4UnH4rNkYt8aMcsv7Ul8BpCANd4XbI9bN51dcvyRTa6Qm_TLoHtpUmBa1fLmiPZYjhaz46ga6IvxzS9fgktaWysFiLvlEWsFCbivHd1OfqkZBmJj7ZOWkvYoYUikx1Q6hQAQgxWXHxwTi2luHjodeaDNiAkeLyaPKZYnwhw"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Casual candid photo of a brother wearing a knit sweater indoors during cozy family gathering" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC36P0-GjBieq_wSG9rStaxV0q0mCFqhBPA0xKXEk0ChZqq5JRXIBw7-Ck0dQQ6TGtoeN7uQLIMj4hJLvINIPvFQmITBZ0Ohk-xd6EpVmoEGzINhD_ta66JuYG1yXOl26NUTaRPyKdfiwyOOyLr2A0Vqet7QbY5x4NAmBgAcceTGmkKhZRvqxSKz3s-tPv1TemVUFeT6HXwUicy0PJZv9tzKd_u2lO1TK5wNfDpq_U"/>
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm font-semibold">
+            +3
+          </div>
+</div>
+</div>
+</article>
+<!-- Card 3: University Curriculum Committee -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-3 relative overflow-hidden transition-all hover:shadow-md">
+<!-- Left Edge Category Rail (Warm Terracotta) -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary-fixed-dim"></div>
+<div class="flex items-start justify-between gap-2 pl-2">
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-tertiary-container">Academic &amp; Governance • 12 members</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-0.5 truncate">Curriculum Committee</h3>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-semibold shrink-0">88% Sync</span>
+</div>
+<!-- Pending Announcement Alert -->
+<div class="ml-2 px-3 py-2 rounded-lg bg-tertiary-fixed/40 text-on-tertiary-fixed flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container shrink-0">campaign</span>
+<span class="font-label-sm text-label-sm truncate">1 Announcement awaiting your acknowledgment</span>
+</div>
+<!-- Next Scheduled Movement -->
+<div class="ml-2 bg-surface-container-low p-3 rounded-lg flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-tertiary-container/10 flex items-center justify-center shrink-0 text-tertiary-container">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase text-outline">Session Agenda</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Q4 Syllabus Review</span>
+<span class="font-mono-time text-mono-time text-on-surface-variant">Sat Nov 2 • 2:00 PM</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">arrow_forward</span>
+</div>
+<!-- Responsibility & Member Cluster -->
+<div class="flex items-center justify-between pl-2 pt-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary-container">assignment_ind</span>
+<span class="font-label-sm text-label-sm">Prof. Wallace (Elena: Reviewer)</span>
+</div>
+<div class="flex items-center -space-x-2">
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait of an academic professor in a library reading room with soft daylight and scholarly setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5D8dnqXns6Xx2tLCjucppoyLM1hPnJefwPXvzuvt6pOZ__Llxc9ThuctqtMyp_5lplw0Z4-03AdJNLWeVqNfDcffAEVSl4KI8zEGnjxhb3SZbk9pj2iDN1CrFPUIUmSUHCtLwACzhTDk-Nwk9IEOL3J9ZpollhVjypvaG_HZF0u4em6hUG9ydJ_kJFLZZq-oxFl-zyeinO1ALqoQXYN-Fjbn8fekEzGccSU5pX8E"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Headshot of a university department administrator sitting by an archival wood desk" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGXLzYpP9H6dC0odynEzirIGVFzQ2Gosw9Wp0MB4PbWreNJm1qkZ1cvDbac0HkwvrEPpQn2pV_mVKlma56k0ip855KdtMxGy3_vwG4KdBXK1dGGfWE-RYLHaOJymfXWfh2SmpFPhGF2pwkd2S2lcIhsR6pMcgq9m7UcIDijePV2m2BLsjDozcDwlkMaFVy90Wwl6Maqcx4rB1b_GNyoUKvzANZUyp31wAlBYHGts8"/>
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm font-semibold">
+            +10
+          </div>
+</div>
+</div>
+</article>
+<!-- Card 4: Meadowview Co-op Housing -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-3 relative overflow-hidden transition-all hover:shadow-md">
+<!-- Left Edge Category Rail (Warm Ochre Amber) -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary-fixed"></div>
+<div class="flex items-start justify-between gap-2 pl-2">
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Residential Cooperative • 24 members</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-0.5 truncate">Meadowview Co-op</h3>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">handshake</span>
+<span class="font-label-sm text-label-sm font-bold">92% Reliable</span>
+</div>
+</div>
+<!-- Next Scheduled Movement -->
+<div class="ml-2 bg-surface-container-low p-3 rounded-lg flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center shrink-0 text-secondary">
+<span class="material-symbols-outlined text-[18px]">yard</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase text-outline">Community Workday</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Fall Garden Clean-up</span>
+<span class="font-mono-time text-mono-time text-on-surface-variant">Sat Nov 9 • 9:00 AM</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">arrow_forward</span>
+</div>
+<!-- Responsibility & Member Cluster -->
+<div class="flex items-center justify-between pl-2 pt-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">groups</span>
+<span class="font-label-sm text-label-sm">Co-op General Member</span>
+</div>
+<div class="flex items-center -space-x-2">
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait of a young architect tenant smiling with urban foliage and botanical courtyard backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs71Oc_qkiEr7-6oywvIekp9C0c790P8X8qxIhQ-DuSRz_F3JeRwzYQuAvjLqw1e9DjP9dISZqJqBq_djQT4TTTr5-BPaHaIF4p5WG87MHcms9rvE1boyB_lch6JKyRQZ-4AxlVSNXASm2xVcDbmZ_zXUDUJqQe3P9E5vXdUW85kkY3Q0vZ-ztXAaXsMoCen5-8upo27cj3NadoJlR7yIxqyuaPgKBLya6rJg9H-E"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Portrait of a middle aged resident working in a shared urban rooftop garden under warm morning sun" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC74Tl6LJsA3Yx9nX1EdERDnDIAH6bLpvDGZmc-HQ56JkUs_tDq_T0PD4N0OyHg0FE68-pWhBXsNbIhoHlfLJTqNNbHlReAb8Ok2Zygd-31vEOU9jMc3GXnn4gMnzigx0ppmkz6tMMFZEWDkK-7EURjHHgnwuutV89UyKhaznUuI0cXK4VBQCsfEYpmNex7F12k6WqwsWxSoPVbRLJ51X_0UafMX_VEgk9w_JJcx64"/>
+<img class="w-7 h-7 rounded-full object-cover bg-surface-dim" data-alt="Warm smiling portrait of a community neighbor wearing casual workwear in an organic community greenhouse" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGKk1GdWXkM3QKaIffTE2EilQR-QvuGtakRaMIjuvJlG2S_RpG78Xq2X3ZQsMuZWgOpJCH6k4F1RMh0ZY0IMYbOA7ZEprerzUoI1rBPzlaeuQvqLNlq4PFSJybL7if9NlEOdXLkuMTD8fsguHxDnkFn1FAJwinO7O1ssGamI7hgfE0PhM6U-y_qGF19cMsxhLXJA1OWxhsc70JNG2OihvQ6Luww_fMac9jNOjN5J8"/>
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm font-semibold">
+            +21
+          </div>
+</div>
+</div>
+</article>
+</div>
+<!-- Group Quick Coordination Tools (Features 4 & 6) -->
+<section class="flex flex-col gap-space-sm pt-2">
+<div class="flex items-center justify-between px-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Coordination Intelligence</h3>
+<span class="font-label-sm text-label-sm text-secondary font-semibold uppercase tracking-wider">Features</span>
+</div>
+<!-- Feature 4: Availability Finder -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-3 relative overflow-hidden">
+<div class="flex items-start justify-between gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">view_timeline</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm uppercase font-bold text-primary">Feature 4 • Polling Active</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Group Availability Finder</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Sunday Choir rehearsal optimal window computed. 18 of 18 members scanned via calendar overlaps.
+          </p>
+</div>
+</div>
+<!-- Inline Heatmap Mini Preview Graphic -->
+<div class="bg-surface-container-low p-2.5 rounded-lg flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Target: Sun Oct 27 Rehearsal</span>
+<span class="text-primary font-bold">94% Overlap Match</span>
+</div>
+<div class="grid grid-cols-6 gap-1 h-5 w-full">
+<div class="rounded bg-secondary-fixed-dim/40" title="9 AM (40%)"></div>
+<div class="rounded bg-secondary-fixed" title="9:30 AM (70%)"></div>
+<div class="rounded bg-primary" title="10:00 AM (94% Peak)"></div>
+<div class="rounded bg-primary" title="10:30 AM (94% Peak)"></div>
+<div class="rounded bg-secondary-fixed" title="11:00 AM (80%)"></div>
+<div class="rounded bg-secondary-fixed-dim/40" title="11:30 AM (45%)"></div>
+</div>
+</div>
+<button class="w-full h-10 rounded-lg bg-secondary-container text-on-secondary-container font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-secondary-fixed active:scale-[0.99] transition-all">
+<span>Open Availability Heatmap</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+</div>
+<!-- Feature 6: Reliability Trends Dashboard -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-3">
+<div class="flex items-start justify-between gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">monitoring</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Feature 6 • Collective Health</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Reliability Dashboard</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Tracking handover completion, punctual RSVP acknowledgments, and attendance reliability across your 4 active groups.
+          </p>
+</div>
+</div>
+<!-- Trend Sparkline Indicator -->
+<div class="bg-surface-container-low p-3 rounded-lg flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">30-Day Index</span>
+<span class="font-headline-lg text-headline-lg text-primary leading-tight">95.4%</span>
+<span class="font-body-sm text-body-sm text-secondary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +3.2% vs last month
+          </span>
+</div>
+<!-- Tactile Progress Gauge Mini SVG -->
+<div class="w-16 h-16 relative flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-highest stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3.5"></path>
+<path class="text-primary stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="95.4, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="material-symbols-outlined absolute text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+</div>
+<button class="w-full h-10 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container-high active:scale-[0.99] transition-all">
+<span>View Full Group Health Analytics</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</section>
+</div>
+<script>
+  // Filter Micro-interaction
+  const searchInput = document.getElementById('group-search');
+  const cards = document.querySelectorAll('#groups-container article');
+
+  searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase().trim();
+    cards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      if (text.includes(term)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+
+  // Tab switcher micro-interaction
+  const tabMyGroups = document.getElementById('tab-my-groups');
+  const tabInvites = document.getElementById('tab-invites');
+  const groupsContainer = document.getElementById('groups-container');
+  const inviteBanner = document.getElementById('invite-banner');
+
+  tabInvites.addEventListener('click', () => {
+    tabInvites.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+    tabInvites.classList.remove('text-on-surface-variant');
+    tabMyGroups.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+    tabMyGroups.classList.add('text-on-surface-variant');
+    groupsContainer.classList.add('opacity-40');
+    inviteBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  tabMyGroups.addEventListener('click', () => {
+    tabMyGroups.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+    tabMyGroups.classList.remove('text-on-surface-variant');
+    tabInvites.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+    tabInvites.classList.add('text-on-surface-variant');
+    groupsContainer.classList.remove('opacity-40');
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(36,76,59,0.06)]" data-active-classes="text-primary font-label-md"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center w-14 h-11 gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-sm text-label-sm tracking-normal">Home</span></a><a class="flex flex-col items-center justify-center w-14 h-11 gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="calendar" href="#"><span class="material-symbols-outlined text-[22px]">calendar_today</span><span class="font-label-sm text-label-sm tracking-normal">Calendar</span></a><a class="flex flex-col items-center justify-center w-14 h-11 gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="agenda" href="#"><span class="material-symbols-outlined text-[22px]">check_circle</span><span class="font-label-sm text-label-sm tracking-normal">Agenda</span></a><a aria-current="page" class="flex flex-col items-center justify-center w-14 h-11 gap-0.5 transition-colors text-primary font-label-md" data-path="groups" href="#"><span class="material-symbols-outlined text-[22px]">group</span><span class="font-label-sm text-label-sm tracking-normal">Groups</span></a><a class="flex flex-col items-center justify-center w-14 h-11 gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="profile" href="#"><span class="material-symbols-outlined text-[22px]">person</span><span class="font-label-sm text-label-sm tracking-normal">Profile</span></a></div></nav></body></html>

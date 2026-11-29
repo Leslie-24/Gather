@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp|heic)');
+    }
+    function underMb(n) { return request.resource.size < n * 1024 * 1024; }
+    function membership(groupId) {
+      return firestore.get(/databases/(default)/documents/memberships/$(groupId + '_' + request.auth.uid));
+    }
+    function isMember(groupId) {
+      return signedIn() && firestore.exists(/databases/(default)/documents/memberships/$(groupId + '_' + request.auth.uid));
+    }
+    function isAdmin(groupId) {
+      return isMember(groupId) && membership(groupId).data.role in ['owner', 'admin'];
+    }
+
+    // Profile pictures: users/{uid}/avatar.jpg
+    match /users/{userId}/{fileName} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == userId && isImage() && underMb(5);
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Group cover images: groups/{groupId}/cover.jpg
+    match /groups/{groupId}/cover/{fileName} {
+      allow read: if isMember(groupId);
+      allow write: if isAdmin(groupId) && isImage() && underMb(5);
+      allow delete: if isAdmin(groupId);
+    }
+
+    // Event attachments: groups/{groupId}/events/{eventId}/{fileName}
+    match /groups/{groupId}/events/{eventId}/{fileName} {
+      allow read: if isMember(groupId);
+      allow write: if isMember(groupId) && underMb(15)
+        && request.resource.contentType.matches('(image/.*|application/pdf|text/plain)');
+      allow delete: if isAdmin(groupId);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
