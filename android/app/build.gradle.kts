@@ -26,7 +26,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.gatherapp.mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications 23 requires 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
