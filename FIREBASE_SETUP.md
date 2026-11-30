@@ -1,8 +1,11 @@
-# Firebase setup
+# Firebase setup (free Spark plan)
 
-Gather uses the same approach as Classync: the native Android config file
-`android/app/google-services.json` plus `Firebase.initializeApp()` with no options.
-No Firebase credentials are committed to this repository.
+Gather needs **no paid plan and no billing account**. It uses only Spark-plan products:
+Authentication, Cloud Firestore, Analytics and Crashlytics. There are no Cloud Functions and no Cloud
+Storage. The app's backend logic runs on the device (`lib/backend/`), protected by the Firestore security rules.
+
+The app reads the native Android config file `android/app/google-services.json` and calls
+`Firebase.initializeApp()` with no options. No Firebase credentials are committed to this repository.
 
 ## What you need
 
@@ -10,88 +13,72 @@ No Firebase credentials are committed to this repository.
 | --- | --- | --- |
 | `google-services.json` for Android package **`com.gatherapp.mobile`** | `android/app/google-services.json` | No (git-ignored) |
 | Firebase project id | `.firebaserc` (copy `.firebaserc.example`) | No |
-| Functions runtime settings | `functions/.env` (copy `functions/.env.example`) | No |
-| **Blaze (pay-as-you-go) plan** | Firebase console → Usage and billing | — |
 
-> **Billing:** Cloud Functions (including scheduled functions / Cloud Scheduler) require the Blaze plan.
-> Gather's backend logic — conflict detection, handovers, rescue monitor, reports, notifications — runs
-> in Cloud Functions, so the app is not functional on the Spark plan. Usage for small groups normally
-> stays inside the free quotas, but a billing account is mandatory.
+## 1. Create the project (Spark plan)
 
-## 1. Create the project
+1. https://console.firebase.google.com → **Add project**. Keep the default **Spark (no-cost)** plan. Do not add billing.
+2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable → Save.**
+   Optional: under Templates, customise the verification and password-reset emails.
+3. **Build → Firestore Database → Create database**. Choose **production mode** and a region close to your users.
+   The region cannot be changed later.
+4. **Crashlytics**: open it once so the dashboard is created. This step is optional.
 
-1. https://console.firebase.google.com → **Add project** (Analytics: enable).
-2. **Build → Authentication → Sign-in method → Email/Password → Enable.**
-   Templates: customise the verification and password-reset emails (optional).
-3. **Build → Firestore Database → Create database** (production mode, choose a region close to users).
-4. **Build → Storage → Get started.**
-5. **Build → Functions** — upgrade to Blaze when prompted.
-6. **Crashlytics** — open it once so the dashboard is created.
-7. **App Check** (optional, recommended for production): register the Android app with **Play Integrity**.
-   Callable functions only *enforce* App Check when `ENFORCE_APP_CHECK=true` in `functions/.env`, so
-   sideloaded test APKs keep working until you are ready.
+Do **not** enable Storage or Functions. The console will ask you to upgrade for those, and Gather does not use them.
 
 ## 2. Register the Android app
 
-1. Project settings → **Add app → Android**, package name **`com.gatherapp.mobile`**, nickname "Gather".
-2. Add your SHA-1/SHA-256 (needed for App Check / Play Integrity):
-   ```bash
-   cd android && ./gradlew signingReport
-   ```
-3. Download **google-services.json** into `android/app/`.
+1. Project settings → **Add app → Android**. Package name **`com.gatherapp.mobile`**, nickname "Gather".
+2. Download **google-services.json** into `android/app/`.
+3. In the console's "Add Firebase SDK" step, skip the Gradle snippets. The project already applies the
+   Google Services and Crashlytics plugins when the file exists (`android/app/build.gradle.kts`), and the Flutter
+   Firebase packages bring the SDK libraries themselves, so do not add the BoM by hand.
 
-The Google Services and Crashlytics Gradle plugins are applied automatically when that file exists
-(`android/app/build.gradle.kts`). Optionally run `flutterfire configure` — not required for Android.
+## 3. Deploy the security rules and indexes
 
-## 3. Deploy rules, indexes, storage rules and functions
+The Firebase CLI is free and needs no billing. It is already installed in `rules-tests/node_modules`.
 
 ```bash
-npm install -g firebase-tools      # or use functions/node_modules/.bin/firebase
-firebase login
-cp .firebaserc.example .firebaserc # set your project id
-cp functions/.env.example functions/.env
-cd functions && npm install && npm run build && cd ..
-firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+cd rules-tests && npm install            # first time only
+npx firebase login
+npx firebase use --add                   # pick your project, alias "default" (writes ../.firebaserc)
+npx firebase deploy --only firestore --config ../firebase.json
 ```
 
-Composite indexes can take a few minutes to build; queries return a "requires an index" error until then.
+You can also install the CLI globally (`npm install -g firebase-tools`) and run `firebase deploy --only firestore`
+from the repository root.
 
-Deployed functions:
+This deploys `firebase/firestore.rules` and the 39 composite indexes in `firebase/firestore.indexes.json`.
+Indexes take a few minutes to build. Until they finish, some screens show "The database indexes are still being built".
 
-- **Callables:** `createGroup`, `createInviteCode`, `inviteByEmail`, `joinGroupWithCode`, `respondToInvite`,
-  `revokeInvite`, `leaveGroup`, `removeMember`, `setMemberRole`, `transferOwnership`, `deleteGroup`,
-  `createEvent`, `updateEvent`, `cancelEvent`, `deleteEvent`, `assignResponsibility`, `confirmResponsibility`,
-  `declineResponsibility`, `claimResponsibility`, `requestHandover`, `respondHandover`, `cancelHandover`,
-  `completeOccurrence`, `getGroupReliability`, `createAvailabilityProposal`, `finalizeAvailabilityProposal`,
-  `refreshAvailability`, `deleteAccount`
-- **Firestore triggers:** task counters & assignment notifications, RSVP enrichment & counts, occurrence
-  denormalisation sync, announcement fan-out, receipt counters, availability recomputation, group/user renames
-- **Scheduled:** `rescueMonitor` (15 min), `taskDeadlineMonitor` (15 min), `missedEventMonitor` (hourly),
-  `ackReminderMonitor` (hourly), `extendRecurringSeries` (daily 03:00), `refreshReliabilityScores` (daily 04:00)
+**The rules matter.** With no server, they are the only thing that stops a modified app from writing other
+people's data. Always redeploy after changing `firebase/firestore.rules`.
 
-## 4. Cloud Messaging
+## 4. Notifications (no FCM server needed)
 
-- No server key is needed in the app: the backend uses the Admin SDK with its built-in service account.
-- Devices register their FCM token under `users/{uid}/devices/{token}` after sign-in; invalid tokens are pruned.
-- Android 13+ asks for the notification permission on first sign-in.
-- Channels (created on startup): `gather_responsibilities`, `gather_events`, `gather_announcements`, `gather_general`.
+- Members' apps write notifications into the recipient's inbox `users/{uid}/notifications`.
+- The recipient's phone shows new inbox entries as Android notifications. A live listener does this while the app
+  is open, and a WorkManager background task does it about every 15 minutes when it is closed (Android decides the
+  exact timing, and it needs network).
+- Event reminders are scheduled on the device itself, so they also work offline.
+- Android 13+ asks for the notification permission after the first sign-in.
+- Channels: `gather_responsibilities`, `gather_events`, `gather_announcements`, `gather_general`.
 
-## 5. Region
+## 5. Free-plan limits (Spark)
 
-Functions default to `us-central1` (the region the Flutter `cloud_functions` plugin calls by default).
-If you change `FUNCTIONS_REGION`, also change `FirebaseFunctions.instanceFor(region: …)` in
-`lib/core/services/firebase_providers.dart`.
+Firestore on Spark allows 50,000 reads, 20,000 writes and 20,000 deletes per day, and 1 GiB of storage. That is far
+more than a personal project or a few small groups needs. If a quota is ever exceeded, Firestore refuses requests
+until the daily reset. Nothing is ever charged.
 
 ## 6. Local development with emulators
 
 ```bash
-firebase emulators:start --project demo-gather   # Auth, Firestore, Functions, Storage, UI on :4000
+cd rules-tests && npx firebase emulators:start --only auth,firestore --project demo-gather --config ../firebase.json
 ```
 
-`demo-*` project ids need no login or billing. See TESTING.md for the integration test.
+`demo-*` project ids need no login. See TESTING.md for the integration test.
 
 ## Required permissions (Android)
 
 `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS` (runtime, Android 13+), `VIBRATE`,
-`RECEIVE_BOOT_COMPLETED` (local notification scheduling). Camera/gallery access for profile photos uses the
-system photo picker (no storage permission needed).
+`RECEIVE_BOOT_COMPLETED` (re-schedules reminders after a reboot). Profile and cover photos use the system photo
+picker, so no storage permission is needed.

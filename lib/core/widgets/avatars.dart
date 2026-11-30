@@ -1,4 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import '../utils/inline_image.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
@@ -28,9 +29,7 @@ class MemberAvatar extends StatelessWidget {
         border: ring ? Border.all(color: AppColors.white, width: 2) : null,
       ),
       child: ClipOval(
-        child: photoUrl == null || photoUrl!.isEmpty
-            ? fallback
-            : CachedNetworkImage(imageUrl: photoUrl!, fit: BoxFit.cover, placeholder: (_, _) => fallback, errorWidget: (_, _, _) => fallback),
+        child: photoProvider(photoUrl) == null ? fallback : Image(image: photoProvider(photoUrl)!, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
       ),
     );
   }

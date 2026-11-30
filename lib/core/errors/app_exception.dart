@@ -1,5 +1,6 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
+import '../../backend/core.dart';
 
 /// A conflicting responsibility returned by the backend conflict check.
 class ScheduleConflict {
@@ -35,21 +36,12 @@ class AppException implements Exception {
 
   static AppException from(Object error) {
     if (error is AppException) return error;
-    if (error is FirebaseFunctionsException) {
-      final details = error.details;
-      final conflicts = <ScheduleConflict>[];
-      if (details is Map && details['conflicts'] is List) {
-        for (final c in details['conflicts'] as List) {
-          if (c is Map) conflicts.add(ScheduleConflict.fromMap(c));
-        }
-      }
-      final msg = switch (error.code) {
-        'unavailable' => 'You appear to be offline. Please try again when connected.',
-        'internal' => error.message ?? 'Something went wrong. Please try again.',
-        'not-found' when (error.message ?? '').toUpperCase() == 'NOT_FOUND' => 'The Gather backend is not deployed yet. See FIREBASE_SETUP.md.',
-        _ => error.message ?? 'Something went wrong.',
-      };
-      return AppException(msg, code: error.code, conflicts: conflicts);
+    if (error is BackendError) {
+      return AppException(
+        error.message,
+        code: error.code == 'schedule-conflict' ? 'failed-precondition' : error.code,
+        conflicts: [for (final c in error.conflicts) ScheduleConflict.fromMap(c)],
+      );
     }
     if (error is FirebaseAuthException) {
       return AppException(_authMessage(error.code), code: error.code);
@@ -57,6 +49,8 @@ class AppException implements Exception {
     if (error is FirebaseException) {
       final msg = switch (error.code) {
         'permission-denied' => 'You do not have permission to do that.',
+        'aborted' => 'Someone else changed this at the same time. Please try again.',
+        'failed-precondition' when (error.message ?? '').contains('index') => 'The database indexes are still being built. Try again in a few minutes.',
         'unavailable' => 'You appear to be offline. Changes will sync when you reconnect.',
         'not-found' => 'That item no longer exists.',
         _ => error.message ?? 'Something went wrong.',

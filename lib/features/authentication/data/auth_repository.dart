@@ -2,20 +2,19 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/services/firebase_providers.dart';
 import '../../../core/services/timezone_service.dart';
+import '../../../core/utils/inline_image.dart';
 import '../domain/app_user.dart';
 
 class AuthRepository {
-  AuthRepository(this._auth, this._db, this._storage, this._callables);
+  AuthRepository(this._auth, this._db, this._callables);
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
-  final FirebaseStorage _storage;
   final Callables _callables;
 
   Stream<User?> authChanges() => _auth.userChanges();
@@ -115,7 +114,13 @@ class AuthRepository {
     } catch (e) {
       throw AppException.from(e);
     }
-    await _callables.call('deleteAccount');
+    // Data first (needs the account to pass the security rules), then the login itself.
+    await _callables.call('deleteAccountData');
+    try {
+      await u.delete();
+    } catch (e) {
+      throw AppException.from(e);
+    }
     await _auth.signOut();
   }
 
@@ -135,19 +140,29 @@ class AuthRepository {
     } catch (e) {
       throw AppException.from(e);
     }
+    await _syncMemberships(uid);
   }
 
+  /// Stores a small (already downscaled) JPEG inline as a data URI.
   Future<String> uploadAvatar(String uid, File file) async {
+    final uri = await fileToDataUri(file);
     try {
-      final ref = _storage.ref('users/$uid/avatar.jpg');
-      await ref.putFile(file, SettableMetadata(contentType: 'image/jpeg', cacheControl: 'public,max-age=3600'));
-      final url = await ref.getDownloadURL();
-      await _db.collection('users').doc(uid).update({'photoUrl': url, 'updatedAt': FieldValue.serverTimestamp()});
-      await _auth.currentUser?.updatePhotoURL(url);
-      return url;
+      await _db.collection('users').doc(uid).update({'photoUrl': uri, 'updatedAt': FieldValue.serverTimestamp()});
     } catch (e) {
       throw AppException.from(e);
     }
+    await _syncMemberships(uid);
+    return uri;
+  }
+
+  /// Copies my name/photo onto my membership documents (shown to other members).
+  Future<void> _syncMemberships(String uid) async {
+    final d = (await _db.collection('users').doc(uid).get()).data() ?? const {};
+    await _callables.backend.hooks.afterProfileUpdated(
+      displayName: (d['displayName'] as String?) ?? 'Member',
+      photoUrl: d['photoUrl'] as String?,
+      email: d['email'] as String?,
+    );
   }
 
   Future<void> updatePrefs(String uid, NotificationPrefs prefs) async {
@@ -160,7 +175,7 @@ class AuthRepository {
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider), ref.watch(storageProvider), ref.watch(callablesProvider)),
+  (ref) => AuthRepository(ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider), ref.watch(callablesProvider)),
 );
 
 final authStateProvider = StreamProvider<User?>((ref) => ref.watch(authRepositoryProvider).authChanges());

@@ -1,21 +1,20 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/services/firebase_providers.dart';
 import '../../../core/utils/firestore_x.dart';
+import '../../../core/utils/inline_image.dart';
 import '../../../core/utils/streams.dart';
 import '../../authentication/data/auth_repository.dart';
 import '../domain/group_models.dart';
 
 class GroupRepository {
-  GroupRepository(this._db, this._storage, this._fn);
+  GroupRepository(this._db, this._fn);
 
   final FirebaseFirestore _db;
-  final FirebaseStorage _storage;
   final Callables _fn;
 
   CollectionReference<Json> get _memberships => _db.collection('memberships');
@@ -68,25 +67,30 @@ class GroupRepository {
   }
 
   Future<void> updateGroup(String groupId, {required String name, required GroupType type, required String description, GroupSettings? settings}) async {
+    final ref = _db.collection('groups').doc(groupId);
     try {
-      await _db.collection('groups').doc(groupId).update({
+      final before = (await ref.get()).data() ?? const {};
+      await ref.update({
         'name': name.trim(),
         'type': type.value,
         'description': description.trim(),
         if (settings != null) 'settings': settings.toMap(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      final nameChanged = before['name'] != name.trim();
+      if (nameChanged || before['type'] != type.value) {
+        await _fn.backend.hooks.afterGroupUpdated(groupId, name: name.trim(), type: type.value, nameChanged: nameChanged);
+      }
     } catch (e) {
       throw AppException.from(e);
     }
   }
 
+  /// Stores a downscaled cover JPEG inline (Cloud Storage needs the paid plan).
   Future<void> uploadCover(String groupId, File file) async {
+    final uri = await fileToDataUri(file);
     try {
-      final ref = _storage.ref('groups/$groupId/cover/cover.jpg');
-      await ref.putFile(file, SettableMetadata(contentType: 'image/jpeg'));
-      final url = await ref.getDownloadURL();
-      await _db.collection('groups').doc(groupId).update({'photoUrl': url, 'updatedAt': FieldValue.serverTimestamp()});
+      await _db.collection('groups').doc(groupId).update({'photoUrl': uri, 'updatedAt': FieldValue.serverTimestamp()});
     } catch (e) {
       throw AppException.from(e);
     }
@@ -120,9 +124,7 @@ class GroupRepository {
   Future<void> deleteGroup(String groupId) => _fn.call('deleteGroup', {'groupId': groupId});
 }
 
-final groupRepositoryProvider = Provider<GroupRepository>(
-  (ref) => GroupRepository(ref.watch(firestoreProvider), ref.watch(storageProvider), ref.watch(callablesProvider)),
-);
+final groupRepositoryProvider = Provider<GroupRepository>((ref) => GroupRepository(ref.watch(firestoreProvider), ref.watch(callablesProvider)));
 
 final myMembershipsProvider = StreamProvider<List<Membership>>((ref) {
   final uid = ref.watch(currentUidProvider);

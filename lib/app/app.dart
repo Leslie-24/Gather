@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/services/firebase_bootstrap.dart';
-import '../core/services/push_service.dart';
+import '../core/services/background_worker.dart';
+import '../core/services/notification_service.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
@@ -20,7 +21,8 @@ class _GatherAppState extends ConsumerState<GatherApp> {
     super.initState();
     if (ref.read(firebaseBootstrapProvider).configured) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(pushServiceProvider).init(ref.read(routerProvider));
+        ref.read(notificationServiceProvider).init(ref.read(routerProvider));
+        registerBackgroundSync();
         FirebaseAnalytics.instance.logAppOpen();
       });
     }

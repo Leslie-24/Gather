@@ -133,23 +133,26 @@ class EventRepository {
 
   Future<void> setRsvp({required Occurrence occ, required String uid, required String displayName, required Rsvp rsvp}) async {
     try {
-      final ref = _db.collection('eventAttendance').doc('${occ.id}_$uid');
-      final existing = await ref.get();
-      if (existing.exists) {
-        await ref.update({'rsvp': rsvp.name, 'displayName': displayName, 'updatedAt': FieldValue.serverTimestamp()});
-      } else {
-        await ref.set({
-          'occurrenceId': occ.id,
-          'groupId': occ.groupId,
-          'userId': uid,
-          'displayName': displayName,
-          'rsvp': rsvp.name,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
+      // The event details are copied onto the RSVP so "My Agenda" can list it
+      // with one query across all groups.
+      await _db.collection('eventAttendance').doc('${occ.id}_$uid').set({
+        'occurrenceId': occ.id,
+        'eventId': occ.eventId,
+        'groupId': occ.groupId,
+        'groupName': occ.groupName,
+        'title': occ.title,
+        'location': occ.location,
+        'startAt': Timestamp.fromDate(occ.start),
+        'endAt': Timestamp.fromDate(occ.end),
+        'userId': uid,
+        'displayName': displayName,
+        'rsvp': rsvp.name,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterRsvp(groupId: occ.groupId, occurrenceId: occ.id);
   }
 
   /* -------- completion & reports -------- */

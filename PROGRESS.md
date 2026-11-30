@@ -1,37 +1,44 @@
 # Implementation progress
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## Done
 
-- [x] Inspection: Flutter skeleton (3.47.7 / Dart 3.13.5), Android config, Stitch designs, Classync Firebase approach
-- [x] Toolchain on this machine: Flutter SDK installed at `C:\Users\gasan\flutter`; writable Android SDK at `C:\Users\gasan\AndroidSdk`
-- [x] Design system from `design/gather_botanical_precision` (palette, Manrope, cards with rails, pills, header, glass bottom nav)
-- [x] Architecture: feature-based `data / domain / presentation`, Riverpod 3, GoRouter 18 with auth guards and 5-tab shell
-- [x] Firebase initialisation (Core, Auth, Firestore offline cache, Storage, FCM, Functions, Analytics, Crashlytics, App Check) with graceful "setup required" mode
-- [x] Authentication (register, login, logout, verification, reset, profile, avatar, password change, delete account)
-- [x] Groups (types, roles, invitations by code / link / email, join, leave, remove, promote/demote, transfer, delete)
-- [x] Events (CRUD via callables, recurrence, single vs. series edits, RSVP, reminders, month/week/day calendar)
-- [x] Cross-group conflict detection (transaction + scheduling lock, recurring + midnight + timezone aware)
-- [x] Unified agenda with filters
-- [x] Feature 1 Handover · 2 Task checklist · 3 Automatic rescue · 4 Availability finder · 5 Reports · 6 Reliability dashboard · 7 Announcement acknowledgment
-- [x] Notifications (FCM + in-app center, preferences, deep links, channels, dedupe)
-- [x] Firestore rules, Storage rules, 40 composite indexes
-- [x] Tests: 43 Flutter, 31 functions unit, 31 emulator (services + rules); `flutter analyze` clean
-- [x] Docs: README, FIREBASE_SETUP, DATABASE, TESTING, DEPLOYMENT, `.env.example`, key.properties template
-- [x] Android: app id `com.gatherapp.mobile`, icon, splash, permissions, deep links, signing config, desugaring
+- [x] Flutter app: design system, 5-tab shell, auth, groups, events + recurrence, unified agenda, all 7 extra features
+- [x] **Free-plan backend** (`lib/backend/`): every former Cloud Function ported to on-device Dart services
+      (28 actions, 9 triggers turned into hooks, 6 scheduled jobs turned into the maintenance pass)
+- [x] Concurrency-safe cross-group conflict detection with per-user lock documents (no server)
+- [x] Notifications without FCM: inbox written by members' apps, shown by a foreground listener and a WorkManager
+      background task; on-device event reminders
+- [x] Photos stored inline in Firestore (no Cloud Storage)
+- [x] Security rules rewritten for client writes; 39 composite indexes
+- [x] Tests: 98 Flutter (incl. 55 backend), 29 rules/emulator; `flutter analyze` clean
+- [x] Release APK built (`build/app/outputs/flutter-apk/app-release.apk`)
+- [x] Docs updated for the Spark plan
 
-## Blocked — needs the project owner
+## Needs the project owner
 
-1. **Accept Android SDK licenses** (legal agreement): the APK build stops because `ndk;28.2.13676358`
-   cannot be installed until licenses are accepted. Command in DEPLOYMENT.md §2. After that:
-   `flutter build apk --release`.
-2. **Firebase project**: create it, register `com.gatherapp.mobile`, add `android/app/google-services.json`,
-   upgrade to Blaze, deploy (FIREBASE_SETUP.md). The app is fully wired but cannot talk to a backend until then.
-3. **Release keystore** (optional for testing): DEPLOYMENT.md §3.
+1. Firebase console: enable **Email/Password** sign-in and create the **Firestore database** (FIREBASE_SETUP.md §1).
+2. `firebase login`, then deploy rules + indexes (FIREBASE_SETUP.md §3). Without the deployed rules every
+   request is denied (new databases in production mode deny everything).
+3. Install the APK and try it on a phone (DEPLOYMENT.md §5).
+4. Release keystore (optional for personal use): DEPLOYMENT.md §3.
+
+## Trade-offs of the free design
+
+- **Timing**: rescue escalations, task-deadline alerts, missed-event marking and acknowledgment reminders happen when
+  some member's app runs (open, resumed, or the ~15-minute background task). With nobody's phone online, they wait.
+- **Background notifications** depend on Android letting WorkManager run (about every 15 min). Some phone makers
+  delay or stop it unless battery optimisation is turned off for Gather.
+- **Trust**: with no server, a group member running a *modified* app could corrupt derived data in their own group
+  (counters, rescue flags, the agenda index). The rules still prevent touching other groups, assigning other
+  people, or editing schedules without organiser/admin rights.
+- **Privacy**: lock documents (titles and times of each person's responsibilities) are readable by any signed-in
+  user, because conflict checks need them across groups.
+- Availability "busy" time uses responsibilities from all groups plus "going" RSVPs in the same group only.
 
 ## Not done / next steps
 
 - Run `integration_test/app_test.dart` on an Android emulator against the Firebase emulators.
-- Real-device push notification check once the Firebase project exists.
-- Event file attachments: Storage rules are in place, upload UI not yet built.
+- Verify notifications on a real device.
+- Event file attachments (removed with Cloud Storage; would need inline storage or another free service).

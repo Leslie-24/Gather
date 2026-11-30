@@ -10,8 +10,9 @@ import '../../groups/data/group_repository.dart';
 import '../domain/announcement.dart';
 
 class AnnouncementRepository {
-  AnnouncementRepository(this._db);
+  AnnouncementRepository(this._db, this._fn);
   final FirebaseFirestore _db;
+  final Callables _fn;
 
   CollectionReference<Json> get _col => _db.collection('announcements');
   CollectionReference<Json> get _receipts => _db.collection('announcementReceipts');
@@ -50,30 +51,33 @@ class AnnouncementRepository {
     required bool pinned,
     List<String> targetUserIds = const [],
   }) async {
+    final data = {
+      'groupId': groupId,
+      'groupName': groupName,
+      'title': title.trim(),
+      'body': body.trim(),
+      'authorId': uid,
+      'authorName': authorName,
+      'requireAck': requireAck,
+      'audience': targetUserIds.isEmpty ? 'all' : 'selected',
+      'targetUserIds': targetUserIds,
+      'pinned': pinned,
+      'eventId': null,
+      'seenCount': 0,
+      'ackCount': 0,
+      'targetCount': 0,
+      'ackReminderSent': false,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    final DocumentReference<Json> ref;
     try {
-      final ref = await _col.add({
-        'groupId': groupId,
-        'groupName': groupName,
-        'title': title.trim(),
-        'body': body.trim(),
-        'authorId': uid,
-        'authorName': authorName,
-        'requireAck': requireAck,
-        'audience': targetUserIds.isEmpty ? 'all' : 'selected',
-        'targetUserIds': targetUserIds,
-        'pinned': pinned,
-        'eventId': null,
-        'seenCount': 0,
-        'ackCount': 0,
-        'targetCount': 0,
-        'ackReminderSent': false,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-      return ref.id;
+      ref = await _col.add(data);
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterAnnouncementCreated(ref.id, data);
+    return ref.id;
   }
 
   Future<void> update(String id, {required String title, required String body, required bool requireAck, required bool pinned}) async {
@@ -114,6 +118,7 @@ class AnnouncementRepository {
         'acknowledged': false,
         'acknowledgedAt': null,
       });
+      await _fn.backend.hooks.afterReceipt(groupId: a.groupId, announcementId: a.id);
     } catch (_) {
       // Non-critical; a later open retries.
     }
@@ -140,10 +145,13 @@ class AnnouncementRepository {
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterReceipt(groupId: a.groupId, announcementId: a.id);
   }
 }
 
-final announcementRepositoryProvider = Provider<AnnouncementRepository>((ref) => AnnouncementRepository(ref.watch(firestoreProvider)));
+final announcementRepositoryProvider = Provider<AnnouncementRepository>(
+  (ref) => AnnouncementRepository(ref.watch(firestoreProvider), ref.watch(callablesProvider)),
+);
 
 final groupAnnouncementsProvider = StreamProvider.family<List<Announcement>, String>((ref, g) => ref.watch(announcementRepositoryProvider).watchGroup(g));
 

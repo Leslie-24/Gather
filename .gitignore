@@ -62,12 +62,11 @@ lib/firebase_options.dart
 service-account*.json
 *-firebase-adminsdk-*.json
 
-# Cloud Functions
-functions/node_modules/
-functions/lib/
-functions/*.local
-firebase-debug.log
+# Security-rules tests (Node)
+rules-tests/node_modules/
+rules-tests/*.log
 firestore-debug.log
+firebase-debug.log
 ui-debug.log
 *.log
 

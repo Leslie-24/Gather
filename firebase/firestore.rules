@@ -1,33 +1,49 @@
 rules_version = '2';
 
-// Gather Firestore security rules.
-// Principle: clients may only write data they own or that is low-risk and fully
-// validated here. Everything that affects other people's schedules, roles or
-// responsibilities (events, occurrences, responsibilities, memberships,
-// handovers, reports, invitations) is written exclusively by Cloud Functions.
+// Gather Firestore security rules — Spark (free) plan edition.
+//
+// There is no server: every write comes from a signed-in member's app
+// (lib/backend). These rules decide WHO may write WHAT; the app enforces the
+// finer business rules (conflict checks, rescue timing, etc.).
+//
+// Rules are written so that multi-document transactions (e.g. creating a
+// recurring event with 100 occurrences) only ever look up the same few
+// documents (the caller's membership, the group, the event), which keeps them
+// inside Firestore's per-request document-access limit.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- helpers ----------
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
-    function membershipPath(groupId) {
-      return /databases/$(database)/documents/memberships/$(groupId + '_' + uid());
+    function myEmail() { return request.auth.token.email.lower(); }
+    function mPath(groupId, userId) {
+      return /databases/$(database)/documents/memberships/$(groupId + '_' + userId);
     }
-    function isMember(groupId) { return signedIn() && exists(membershipPath(groupId)); }
-    function myRole(groupId) { return get(membershipPath(groupId)).data.role; }
+    function groupPath(groupId) { return /databases/$(database)/documents/groups/$(groupId); }
+    function eventPath(eventId) { return /databases/$(database)/documents/events/$(eventId); }
+    function occPath(occId) { return /databases/$(database)/documents/eventOccurrences/$(occId); }
+
+    function isMember(groupId) { return signedIn() && exists(mPath(groupId, uid())); }
+    function myRole(groupId) { return get(mPath(groupId, uid())).data.role; }
     function isAdmin(groupId) { return isMember(groupId) && myRole(groupId) in ['owner', 'admin']; }
-    function isMemberUid(groupId, userId) {
-      return exists(/databases/$(database)/documents/memberships/$(groupId + '_' + userId));
-    }
+    function isOwner(groupId) { return isMember(groupId) && myRole(groupId) == 'owner'; }
+    function isMemberUid(groupId, userId) { return exists(mPath(groupId, userId)); }
+
+    function req() { return request.resource.data; }
     function onlyKeys(allowed) { return request.resource.data.keys().hasOnly(allowed); }
-    function changedOnly(allowed) {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed);
-    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function changedOnly(allowed) { return changed().hasOnly(allowed); }
+    function unchanged(keys) { return !changed().hasAny(keys); }
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function optStr(v, max) { return v == null || (v is string && v.size() <= max); }
-    function occurrence(occId) {
-      return get(/databases/$(database)/documents/eventOccurrences/$(occId)).data;
+    // Inline photos are small JPEG data URIs (Cloud Storage needs the paid plan).
+    function photoOk(v) { return v == null || (v is string && v.size() <= 260000); }
+
+    // Organiser or group admin of an event-like document.
+    function isEditor(d) { return isAdmin(d.groupId) || d.createdBy == uid(); }
+    function eventCreatorOrAdmin(groupId, eventId) {
+      return isAdmin(groupId) || !exists(eventPath(eventId)) || get(eventPath(eventId)).data.createdBy == uid();
     }
 
     // ---------- users ----------
@@ -35,116 +51,274 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn() && uid() == userId
         && onlyKeys(['displayName', 'email', 'photoUrl', 'bio', 'phone', 'timezone', 'notificationPrefs', 'createdAt', 'updatedAt'])
-        && str(request.resource.data.displayName, 1, 80)
-        && request.resource.data.email == request.auth.token.email;
+        && str(req().displayName, 1, 80)
+        && req().email == request.auth.token.email
+        && photoOk(req().get('photoUrl', null));
       allow update: if signedIn() && uid() == userId
         && changedOnly(['displayName', 'photoUrl', 'bio', 'phone', 'timezone', 'notificationPrefs', 'updatedAt', 'email'])
-        && str(request.resource.data.displayName, 1, 80)
-        && optStr(request.resource.data.get('bio', null), 300)
-        && optStr(request.resource.data.get('phone', null), 30)
-        && (!('email' in request.resource.data.diff(resource.data).affectedKeys())
-            || request.resource.data.email == request.auth.token.email);
-      allow delete: if false;
+        && str(req().displayName, 1, 80)
+        && optStr(req().get('bio', null), 300)
+        && optStr(req().get('phone', null), 30)
+        && photoOk(req().get('photoUrl', null))
+        && (!('email' in changed()) || req().email == request.auth.token.email);
+      allow delete: if signedIn() && uid() == userId;
 
       match /devices/{deviceId} {
-        allow read, delete: if signedIn() && uid() == userId;
-        allow create, update: if signedIn() && uid() == userId
-          && onlyKeys(['token', 'platform', 'updatedAt'])
-          && str(request.resource.data.token, 10, 4096);
+        allow read, write: if signedIn() && uid() == userId;
       }
 
+      // In-app inbox. Other members' apps write here; the owner's device shows
+      // each new entry as a system notification.
       match /notifications/{notificationId} {
-        allow read: if signedIn() && uid() == userId;
+        allow read, delete: if signedIn() && uid() == userId;
         allow update: if signedIn() && uid() == userId && changedOnly(['read', 'readAt']);
-        allow delete: if signedIn() && uid() == userId;
-        allow create: if false; // server only
+        allow create: if signedIn()
+          && req().senderId == uid()
+          && onlyKeys(['type', 'category', 'title', 'body', 'route', 'groupId', 'senderId', 'read', 'createdAt'])
+          && req().read == false
+          && str(req().title, 1, 200) && str(req().body, 0, 600) && str(req().route, 1, 300)
+          && (uid() == userId
+              || (req().groupId is string && isMember(req().groupId)
+                  && (isMemberUid(req().groupId, userId)
+                      || (req().type == 'group_invite' && isAdmin(req().groupId)))));
       }
+    }
+
+    // ---------- scheduling locks (conflict detection) ----------
+    // One document per user holding the time ranges of their active
+    // responsibilities. Assignment transactions read + write it so concurrent
+    // bookings of the same person serialize (see lib/backend/schedule_book.dart).
+    match /userSchedulingLocks/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && onlyKeys(['items', 'updatedAt']) && req().items is map && req().items.size() <= 600;
+      allow delete: if signedIn() && uid() == userId;
     }
 
     // ---------- groups ----------
     match /groups/{groupId} {
       allow read: if isMember(groupId);
-      allow create, delete: if false; // via createGroup / deleteGroup functions
-      allow update: if isAdmin(groupId)
-        && changedOnly(['name', 'description', 'type', 'photoUrl', 'settings', 'updatedAt'])
-        && str(request.resource.data.name, 2, 80)
-        && optStr(request.resource.data.get('description', null), 500)
-        && request.resource.data.type in ['family', 'choir', 'cooperative', 'class_committee', 'other']
-        && (!('settings' in request.resource.data.diff(resource.data).affectedKeys())
-            || (request.resource.data.settings.keys().hasOnly(['confirmationLeadHours', 'membersCanCreateEvents'])
-                && request.resource.data.settings.confirmationLeadHours is int
-                && request.resource.data.settings.confirmationLeadHours >= 1
-                && request.resource.data.settings.confirmationLeadHours <= 168));
+      allow create: if signedIn()
+        && req().ownerId == uid()
+        && req().memberCount == 1
+        && str(req().name, 2, 80)
+        && req().type in ['family', 'choir', 'cooperative', 'class_committee', 'other']
+        && getAfter(mPath(groupId, uid())).data.role == 'owner';
+      allow update: if
+        // admins edit details and settings
+        (isAdmin(groupId)
+          && changedOnly(['name', 'description', 'type', 'photoUrl', 'settings', 'updatedAt'])
+          && str(req().name, 2, 80)
+          && optStr(req().get('description', null), 500)
+          && photoOk(req().get('photoUrl', null))
+          && req().type in ['family', 'choir', 'cooperative', 'class_committee', 'other']
+          && (!('settings' in changed())
+              || (req().settings.keys().hasOnly(['confirmationLeadHours', 'membersCanCreateEvents'])
+                  && req().settings.confirmationLeadHours is int
+                  && req().settings.confirmationLeadHours >= 1
+                  && req().settings.confirmationLeadHours <= 168)))
+        // member count follows joins / leaves / removals (same batch)
+        || (signedIn() && changedOnly(['memberCount', 'updatedAt'])
+            && (req().memberCount == resource.data.memberCount + 1 || req().memberCount == resource.data.memberCount - 1)
+            && (isMember(groupId) || existsAfter(mPath(groupId, uid()))))
+        // daily reliability badge
+        || (isMember(groupId) && changedOnly(['reliabilityScore', 'reliabilityUpdatedAt']))
+        // ownership transfer
+        || (isOwner(groupId) && changedOnly(['ownerId', 'updatedAt']) && isMemberUid(groupId, req().ownerId));
+      allow delete: if isOwner(groupId);
     }
 
     match /memberships/{membershipId} {
-      allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
-      allow write: if false;
+      function invitation(id) { return get(/databases/$(database)/documents/invitations/$(id)).data; }
+      function invitationAfter(id) { return getAfter(/databases/$(database)/documents/invitations/$(id)).data; }
+      function memberDocOk() {
+        return membershipId == req().groupId + '_' + uid()
+          && req().userId == uid()
+          && onlyKeys(['groupId', 'userId', 'role', 'displayName', 'photoUrl', 'email', 'groupName', 'groupType', 'inviteId', 'joinedAt'])
+          && str(req().displayName, 1, 80)
+          && photoOk(req().get('photoUrl', null));
+      }
+      // Reading a membership that does not exist only reveals that it does not exist
+      // (needed by join / assignment transactions).
+      allow read: if signedIn() && (resource == null || resource.data.userId == uid() || isMember(resource.data.groupId));
+      allow create: if signedIn() && memberDocOk() && (
+        // the creator of a brand-new group
+        (req().role == 'owner' && !exists(groupPath(req().groupId)) && getAfter(groupPath(req().groupId)).data.ownerId == uid())
+        // joining with an invitation code (its use count goes up in the same transaction)
+        || (req().role == 'member' && req().inviteId is string
+            && invitation(req().inviteId).kind == 'code'
+            && invitation(req().inviteId).groupId == req().groupId
+            && invitation(req().inviteId).status == 'active'
+            && invitation(req().inviteId).expiresAt > request.time
+            && invitation(req().inviteId).useCount < invitation(req().inviteId).maxUses
+            && invitationAfter(req().inviteId).useCount == invitation(req().inviteId).useCount + 1)
+        // accepting an email invitation addressed to me
+        || (req().role == 'member' && req().inviteId is string
+            && invitation(req().inviteId).kind == 'email'
+            && invitation(req().inviteId).groupId == req().groupId
+            && invitation(req().inviteId).email == myEmail()
+            && invitation(req().inviteId).status == 'active'
+            && request.auth.token.email_verified == true
+            && invitationAfter(req().inviteId).status == 'accepted'));
+      allow update: if signedIn() && unchanged(['groupId', 'userId']) && (
+        // my own name / photo copies
+        (resource.data.userId == uid() && changedOnly(['displayName', 'photoUrl', 'email']) && str(req().displayName, 1, 80) && photoOk(req().get('photoUrl', null)))
+        // group rename propagation
+        || (isAdmin(resource.data.groupId) && changedOnly(['groupName', 'groupType']))
+        // promote / demote (never the owner; only the owner touches admins)
+        || (changedOnly(['role']) && req().role in ['admin', 'member'] && resource.data.role != 'owner'
+            && (isOwner(resource.data.groupId) || (isAdmin(resource.data.groupId) && resource.data.role == 'member')))
+        // ownership transfer: new owner gets 'owner', old owner becomes 'admin'
+        || (changedOnly(['role']) && isOwner(resource.data.groupId)
+            && ((req().role == 'owner' && getAfter(groupPath(resource.data.groupId)).data.ownerId == resource.data.userId)
+                || (resource.data.userId == uid() && req().role == 'admin' && getAfter(groupPath(resource.data.groupId)).data.ownerId != uid()))));
+      allow delete: if signedIn() && (
+        // leaving (owners must transfer first or delete the group)
+        (resource.data.userId == uid() && resource.data.role != 'owner')
+        // the owner's own membership goes last, after the group itself
+        || (resource.data.userId == uid() && !exists(groupPath(resource.data.groupId)))
+        // removing someone (admins remove members; the owner removes anyone)
+        || (resource.data.role != 'owner' && isAdmin(resource.data.groupId) && (resource.data.role == 'member' || isOwner(resource.data.groupId)))
+        // group deletion cascade
+        || (resource.data.role != 'owner' && isOwner(resource.data.groupId)));
     }
 
     match /invitations/{inviteId} {
-      allow read: if signedIn() && (
-        isAdmin(resource.data.groupId)
-        || (resource.data.kind == 'email' && resource.data.email == request.auth.token.email.lower())
-      );
-      allow write: if false;
+      // Code invitations use the code as document id, so anyone holding a code
+      // can read that one document (and nothing else) to join.
+      allow get: if signedIn() && (resource == null
+        || resource.data.kind == 'code'
+        || isAdmin(resource.data.groupId)
+        || (resource.data.kind == 'email' && resource.data.email == myEmail()));
+      allow list: if signedIn() && (isAdmin(resource.data.groupId) || (resource.data.kind == 'email' && resource.data.email == myEmail()));
+      allow create: if isAdmin(req().groupId)
+        && req().createdBy == uid()
+        && req().status == 'active' && req().useCount == 0
+        && req().kind in ['code', 'email']
+        && (req().kind == 'email' || inviteId == req().code)
+        && req().maxUses is int && req().maxUses >= 1 && req().maxUses <= 500;
+      allow update: if signedIn() && unchanged(['groupId', 'kind', 'email', 'code', 'maxUses', 'expiresAt']) && (
+        (isAdmin(resource.data.groupId) && changedOnly(['status']) && req().status == 'revoked')
+        || (resource.data.kind == 'code' && changedOnly(['useCount'])
+            && req().useCount == resource.data.useCount + 1
+            && !exists(mPath(resource.data.groupId, uid()))
+            && existsAfter(mPath(resource.data.groupId, uid())))
+        || (resource.data.kind == 'email' && resource.data.email == myEmail() && resource.data.status == 'active'
+            && changedOnly(['status', 'useCount', 'respondedAt'])
+            && (req().status == 'declined' || (req().status == 'accepted' && request.auth.token.email_verified == true))));
+      allow delete: if isAdmin(resource.data.groupId);
     }
 
-    // ---------- events (server-managed) ----------
+    // ---------- events ----------
     match /events/{eventId} {
       allow read: if isMember(resource.data.groupId);
-      allow write: if false;
-    }
-    match /eventOccurrences/{occId} {
-      allow read: if isMember(resource.data.groupId);
-      allow write: if false;
-    }
-    match /responsibilities/{rid} {
-      allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
-      allow write: if false;
-    }
-    match /responsibilityHandovers/{hid} {
-      allow read: if signedIn() && (resource.data.fromUserId == uid() || resource.data.toUserId == uid() || isMember(resource.data.groupId));
-      allow write: if false;
-    }
-    match /userSchedulingLocks/{userId} {
-      allow read, write: if false;
-    }
-    match /eventReports/{occId} {
-      allow read: if isMember(resource.data.groupId);
-      allow write: if false;
-    }
-    match /activityLogs/{logId} {
-      allow read: if isMember(resource.data.groupId);
-      allow write: if false;
+      allow create: if isMember(req().groupId)
+        && req().createdBy == uid()
+        && req().status == 'active'
+        && str(req().title, 2, 120)
+        && (get(groupPath(req().groupId)).data.settings.get('membersCanCreateEvents', true) != false || isAdmin(req().groupId));
+      allow update: if isMember(resource.data.groupId) && unchanged(['groupId', 'createdBy']) && (
+        isEditor(resource.data)
+        // any member's app may extend the generated horizon of a recurring series
+        || changedOnly(['horizonEnd']));
+      allow delete: if isEditor(resource.data);
     }
 
-    // ---------- attendance (own RSVP) ----------
+    match /eventOccurrences/{occId} {
+      function core() {
+        return ['title', 'description', 'location', 'startAt', 'endAt', 'timezone', 'reminderMinutes', 'isException', 'cancelReason', 'cancelledAt', 'cancelledBy', 'isRecurring', 'originalStartAt'];
+      }
+      allow read: if isMember(resource.data.groupId);
+      allow create: if isMember(req().groupId)
+        && req().status == 'upcoming'
+        && getAfter(eventPath(req().eventId)).data.groupId == req().groupId
+        && req().createdBy == getAfter(eventPath(req().eventId)).data.createdBy;
+      allow update: if isMember(resource.data.groupId) && unchanged(['groupId', 'eventId', 'createdBy']) && (
+        isEditor(resource.data)
+        || (unchanged(core())
+            // status: members may mark a stale event missed; responsible people complete it
+            && (!('status' in changed())
+                || (resource.data.status == 'upcoming' && req().status == 'missed')
+                || (req().status == 'completed' && (resource.data.primaryId == uid() || resource.data.backupId == uid())))
+            // people: only the person taking over (claim / handover) or the person stepping away
+            && (!('primaryId' in changed()) || req().primaryId == uid() || resource.data.primaryId == uid())
+            && (!('backupId' in changed()) || req().backupId == uid() || resource.data.backupId == uid())));
+      allow delete: if isEditor(resource.data);
+    }
+
+    // Personal index of who is responsible for what (powers "My Agenda").
+    match /responsibilities/{rid} {
+      allow read: if signedIn() && (resource == null || resource.data.userId == uid() || isMember(resource.data.groupId));
+      allow create, update: if isMember(req().groupId)
+        && rid == req().occurrenceId + '_' + req().role
+        && req().role in ['primary', 'backup']
+        && req().userId is string
+        && (resource == null || resource.data.groupId == req().groupId);
+      allow delete: if signedIn() && (resource == null || isMember(resource.data.groupId));
+    }
+
+    match /responsibilityHandovers/{hid} {
+      allow read: if signedIn() && (resource.data.fromUserId == uid() || resource.data.toUserId == uid() || isMember(resource.data.groupId));
+      allow create: if isMember(req().groupId) && req().fromUserId == uid() && req().status == 'pending' && req().toUserId != uid()
+        && isMemberUid(req().groupId, req().toUserId);
+      allow update: if signedIn() && changedOnly(['status', 'respondedAt', 'responseNote']) && resource.data.status == 'pending' && (
+        (resource.data.toUserId == uid() && req().status in ['accepted', 'rejected', 'expired'])
+        || (resource.data.fromUserId == uid() && req().status == 'cancelled'));
+      allow delete: if isMember(resource.data.groupId) && eventCreatorOrAdmin(resource.data.groupId, resource.data.eventId);
+    }
+
+    match /eventReports/{occId} {
+      allow read: if isMember(resource.data.groupId);
+      allow create, update: if isMember(req().groupId)
+        && req().submittedBy == uid()
+        && (isAdmin(req().groupId)
+            || get(occPath(occId)).data.primaryId == uid()
+            || get(occPath(occId)).data.backupId == uid()
+            || get(occPath(occId)).data.createdBy == uid());
+      allow delete: if isMember(resource.data.groupId) && eventCreatorOrAdmin(resource.data.groupId, resource.data.eventId);
+    }
+
+    match /activityLogs/{logId} {
+      allow read: if isMember(resource.data.groupId);
+      allow create: if isMember(req().groupId) && req().actorId == uid() && str(req().message, 1, 500);
+      allow delete: if isOwner(resource.data.groupId);
+    }
+
+    // ---------- attendance ----------
     match /eventAttendance/{attId} {
+      function occ(id) { return get(occPath(id)).data; }
       allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
+      // my own RSVP
       allow create, update: if signedIn()
-        && attId == request.resource.data.occurrenceId + '_' + uid()
-        && request.resource.data.userId == uid()
-        && isMember(request.resource.data.groupId)
-        && occurrence(request.resource.data.occurrenceId).groupId == request.resource.data.groupId
-        && occurrence(request.resource.data.occurrenceId).status == 'upcoming'
-        && request.resource.data.rsvp in ['going', 'maybe', 'declined']
-        && (request.method == 'create'
-            ? onlyKeys(['occurrenceId', 'groupId', 'userId', 'displayName', 'rsvp', 'updatedAt'])
-            : changedOnly(['rsvp', 'displayName', 'updatedAt']));
-      allow delete: if signedIn() && resource.data.userId == uid();
+        && attId == req().occurrenceId + '_' + uid()
+        && req().userId == uid()
+        && isMember(req().groupId)
+        && occ(req().occurrenceId).groupId == req().groupId
+        && occ(req().occurrenceId).status == 'upcoming'
+        && req().rsvp in ['going', 'maybe', 'declined']
+        && onlyKeys(['occurrenceId', 'eventId', 'groupId', 'groupName', 'title', 'location', 'startAt', 'endAt', 'userId', 'displayName', 'rsvp', 'attended', 'walkIn', 'updatedAt']);
+      // attendance marking after the event and title/time sync by other members
+      allow update: if isMember(resource.data.groupId)
+        && changedOnly(['attended', 'updatedAt', 'title', 'location', 'startAt', 'endAt']);
+      // walk-ins recorded in the completion report
+      allow create: if isMember(req().groupId)
+        && attId == req().occurrenceId + '_' + req().userId
+        && req().walkIn == true && req().attended == true && req().rsvp == 'going'
+        && occ(req().occurrenceId).groupId == req().groupId
+        && occ(req().occurrenceId).status == 'completed';
+      allow delete: if signedIn() && (resource.data.userId == uid()
+        || (isMember(resource.data.groupId) && eventCreatorOrAdmin(resource.data.groupId, resource.data.get('eventId', ''))));
     }
 
     // ---------- tasks ----------
     match /eventTasks/{taskId} {
+      function occurrence(occId) { return get(occPath(occId)).data; }
       function taskValid(d) {
         return str(d.title, 1, 200)
           && optStr(d.get('notes', null), 1000)
           && d.priority in ['normal', 'critical']
           && (d.get('assigneeId', null) == null || isMemberUid(d.groupId, d.assigneeId))
           && (d.get('dueAt', null) == null || d.dueAt is timestamp)
-          && d.completed is bool
-          && d.updatedBy == uid();
+          && d.completed is bool;
       }
       function canManage(groupId, occId) {
         return isAdmin(groupId)
@@ -153,37 +327,42 @@ service cloud.firestore {
           || occurrence(occId).createdBy == uid();
       }
       allow read: if signedIn() && (resource.data.assigneeId == uid() || isMember(resource.data.groupId));
-      allow create: if isMember(request.resource.data.groupId)
-        && occurrence(request.resource.data.occurrenceId).groupId == request.resource.data.groupId
-        && canManage(request.resource.data.groupId, request.resource.data.occurrenceId)
-        && request.resource.data.createdBy == uid()
-        && request.resource.data.completed == false
+      allow create: if isMember(req().groupId)
+        && occurrence(req().occurrenceId).groupId == req().groupId
+        && canManage(req().groupId, req().occurrenceId)
+        && req().createdBy == uid() && req().updatedBy == uid()
+        && req().completed == false
         && onlyKeys(['occurrenceId', 'eventId', 'groupId', 'eventTitle', 'eventStartAt', 'title', 'notes', 'assigneeId', 'assigneeName', 'dueAt', 'priority', 'completed', 'completedAt', 'completedBy', 'completedByName', 'createdBy', 'createdAt', 'updatedAt', 'updatedBy'])
-        && taskValid(request.resource.data);
-      // Managers can edit anything; the assignee may only toggle completion.
-      allow update: if isMember(resource.data.groupId)
-        && request.resource.data.groupId == resource.data.groupId
-        && request.resource.data.occurrenceId == resource.data.occurrenceId
-        && taskValid(request.resource.data)
-        && (canManage(resource.data.groupId, resource.data.occurrenceId)
-            || (resource.data.assigneeId == uid()
-                && changedOnly(['completed', 'completedAt', 'completedBy', 'completedByName', 'updatedAt', 'updatedBy'])));
-      allow delete: if isMember(resource.data.groupId) && canManage(resource.data.groupId, resource.data.occurrenceId);
+        && taskValid(req());
+      allow update: if isMember(resource.data.groupId) && unchanged(['groupId', 'occurrenceId', 'createdBy']) && (
+        // managers edit; the assignee toggles completion
+        (taskValid(req()) && req().updatedBy == uid()
+          && (canManage(resource.data.groupId, resource.data.occurrenceId)
+              || (resource.data.assigneeId == uid()
+                  && changedOnly(['completed', 'completedAt', 'completedBy', 'completedByName', 'updatedAt', 'updatedBy']))))
+        // deadline alert bookkeeping and event title/time sync from any member's app
+        || changedOnly(['dueSoonNotified', 'overdueNotified'])
+        || changedOnly(['eventTitle', 'eventStartAt']));
+      allow delete: if isMember(resource.data.groupId)
+        && (isAdmin(resource.data.groupId)
+            || !exists(occPath(resource.data.occurrenceId))
+            || canManage(resource.data.groupId, resource.data.occurrenceId));
     }
 
     // ---------- feedback ----------
     match /eventFeedback/{fid} {
       allow read: if isMember(resource.data.groupId);
       allow create, update: if signedIn()
-        && fid == request.resource.data.occurrenceId + '_' + uid()
-        && request.resource.data.userId == uid()
-        && isMember(request.resource.data.groupId)
-        && occurrence(request.resource.data.occurrenceId).groupId == request.resource.data.groupId
-        && occurrence(request.resource.data.occurrenceId).status == 'completed'
+        && fid == req().occurrenceId + '_' + uid()
+        && req().userId == uid()
+        && isMember(req().groupId)
+        && get(occPath(req().occurrenceId)).data.groupId == req().groupId
+        && get(occPath(req().occurrenceId)).data.status == 'completed'
         && onlyKeys(['occurrenceId', 'groupId', 'userId', 'displayName', 'rating', 'comment', 'createdAt', 'updatedAt'])
-        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && optStr(request.resource.data.get('comment', null), 1000);
-      allow delete: if signedIn() && resource.data.userId == uid();
+        && req().rating is int && req().rating >= 1 && req().rating <= 5
+        && optStr(req().get('comment', null), 1000);
+      allow delete: if signedIn() && (resource.data.userId == uid() || isAdmin(resource.data.groupId)
+        || (isMember(resource.data.groupId) && !exists(occPath(resource.data.occurrenceId))));
     }
 
     // ---------- availability ----------
@@ -191,35 +370,35 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if signedIn() && uid() == userId
         && (request.method == 'delete'
-            || (onlyKeys(['timezone', 'windows', 'updatedAt']) && request.resource.data.windows is map
-                && request.resource.data.windows.size() <= 7));
+            || (onlyKeys(['timezone', 'windows', 'updatedAt']) && req().windows is map && req().windows.size() <= 7));
     }
     match /availabilityProposals/{pid} {
       allow read: if isMember(resource.data.groupId);
-      allow create: if false; // createAvailabilityProposal function
-      allow update: if (isAdmin(resource.data.groupId) || resource.data.createdBy == uid())
-        && changedOnly(['status', 'deadline'])
-        && request.resource.data.status in ['open', 'closed'];
+      allow create: if isMember(req().groupId) && req().createdBy == uid() && req().status == 'open'
+        && str(req().title, 2, 120) && req().slots is list && req().slots.size() <= 20;
+      allow update: if isMember(resource.data.groupId) && unchanged(['groupId', 'createdBy']) && (
+        // any member's app refreshes the computed results
+        changedOnly(['results', 'responseCount'])
+        || ((isAdmin(resource.data.groupId) || resource.data.createdBy == uid())
+            && changedOnly(['status', 'deadline', 'finalSlot', 'eventId', 'occurrenceId', 'finalizedAt', 'finalizedBy'])
+            && req().status in ['open', 'closed', 'finalized']));
       allow delete: if isAdmin(resource.data.groupId) || (signedIn() && resource.data.createdBy == uid());
     }
     match /availabilityResponses/{rid} {
       allow read: if isMember(resource.data.groupId);
       allow create, update: if signedIn()
-        && rid == request.resource.data.proposalId + '_' + uid()
-        && request.resource.data.userId == uid()
-        && isMember(request.resource.data.groupId)
-        && get(/databases/$(database)/documents/availabilityProposals/$(request.resource.data.proposalId)).data.groupId == request.resource.data.groupId
-        && get(/databases/$(database)/documents/availabilityProposals/$(request.resource.data.proposalId)).data.status == 'open'
+        && rid == req().proposalId + '_' + uid()
+        && req().userId == uid()
+        && isMember(req().groupId)
+        && get(/databases/$(database)/documents/availabilityProposals/$(req().proposalId)).data.groupId == req().groupId
+        && get(/databases/$(database)/documents/availabilityProposals/$(req().proposalId)).data.status == 'open'
         && onlyKeys(['proposalId', 'groupId', 'userId', 'displayName', 'answers', 'updatedAt'])
-        && request.resource.data.answers is map && request.resource.data.answers.size() <= 20;
-      allow delete: if signedIn() && resource.data.userId == uid();
+        && req().answers is map && req().answers.size() <= 20;
+      allow delete: if signedIn() && (resource.data.userId == uid() || isAdmin(resource.data.groupId));
     }
 
     // ---------- announcements ----------
     match /announcements/{aid} {
-      // Announcements are visible to the whole group (rules must be provable for list
-      // queries); "selected" audiences control who is notified and asked to acknowledge.
-      function canSee(d) { return isMember(d.groupId); }
       function annValid(d) {
         return str(d.title, 2, 120) && str(d.body, 1, 4000)
           && d.requireAck is bool && d.pinned is bool
@@ -227,34 +406,38 @@ service cloud.firestore {
           && d.targetUserIds is list && d.targetUserIds.size() <= 100
           && (d.audience == 'all' || d.targetUserIds.size() > 0);
       }
-      allow read: if signedIn() && canSee(resource.data);
-      allow create: if isAdmin(request.resource.data.groupId)
-        && request.resource.data.authorId == uid()
+      // Visible to the whole group; a "selected" audience controls who is
+      // notified and asked to acknowledge.
+      allow read: if isMember(resource.data.groupId);
+      allow create: if isAdmin(req().groupId)
+        && req().authorId == uid()
         && onlyKeys(['groupId', 'groupName', 'title', 'body', 'authorId', 'authorName', 'requireAck', 'audience', 'targetUserIds', 'pinned', 'eventId', 'createdAt', 'updatedAt', 'seenCount', 'ackCount', 'targetCount', 'ackReminderSent'])
-        && request.resource.data.seenCount == 0 && request.resource.data.ackCount == 0
-        && request.resource.data.ackReminderSent == false
-        && annValid(request.resource.data);
-      allow update: if isAdmin(resource.data.groupId)
-        && changedOnly(['title', 'body', 'requireAck', 'pinned', 'updatedAt'])
-        && annValid(request.resource.data);
+        && req().seenCount == 0 && req().ackCount == 0
+        && req().ackReminderSent == false
+        && annValid(req());
+      allow update: if isMember(resource.data.groupId) && (
+        (isAdmin(resource.data.groupId) && changedOnly(['title', 'body', 'requireAck', 'pinned', 'updatedAt']) && annValid(req()))
+        // counters and reminder bookkeeping kept by members' apps
+        || (changedOnly(['seenCount', 'ackCount', 'targetCount']) && req().seenCount is int && req().ackCount is int && req().targetCount is int)
+        || (changedOnly(['ackReminderSent']) && req().ackReminderSent == true));
       allow delete: if isAdmin(resource.data.groupId) || (signedIn() && resource.data.authorId == uid());
     }
     match /announcementReceipts/{rid} {
       function ann(aid) { return get(/databases/$(database)/documents/announcements/$(aid)).data; }
-      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin(resource.data.groupId));
+      allow read: if signedIn() && (resource.data.userId == uid() || isMember(resource.data.groupId));
       allow create: if signedIn()
-        && rid == request.resource.data.announcementId + '_' + uid()
-        && request.resource.data.userId == uid()
-        && ann(request.resource.data.announcementId).groupId == request.resource.data.groupId
-        && isMember(request.resource.data.groupId)
+        && rid == req().announcementId + '_' + uid()
+        && req().userId == uid()
+        && ann(req().announcementId).groupId == req().groupId
+        && isMember(req().groupId)
         && onlyKeys(['announcementId', 'groupId', 'userId', 'displayName', 'seen', 'seenAt', 'acknowledged', 'acknowledgedAt'])
-        && request.resource.data.seen == true
-        && request.resource.data.acknowledged is bool;
+        && req().seen == true
+        && req().acknowledged is bool;
       // Acknowledgment is one-way: it can be set but not withdrawn.
       allow update: if signedIn() && resource.data.userId == uid()
         && changedOnly(['acknowledged', 'acknowledgedAt'])
-        && request.resource.data.acknowledged == true;
-      allow delete: if false;
+        && req().acknowledged == true;
+      allow delete: if isAdmin(resource.data.groupId);
     }
   }
 }

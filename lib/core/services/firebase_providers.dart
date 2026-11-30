@@ -1,30 +1,36 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../backend/core.dart';
+import '../../backend/gather_backend.dart';
 import '../errors/app_exception.dart';
 
 /// Low-level Firebase singletons, overridable in tests.
 final firebaseAuthProvider = Provider<FirebaseAuth>((ref) => FirebaseAuth.instance);
 final firestoreProvider = Provider<FirebaseFirestore>((ref) => FirebaseFirestore.instance);
-final storageProvider = Provider<FirebaseStorage>((ref) => FirebaseStorage.instance);
-final functionsProvider = Provider<FirebaseFunctions>((ref) => FirebaseFunctions.instance);
 
-final callablesProvider = Provider<Callables>((ref) => Callables(ref.watch(functionsProvider)));
+/// The on-device backend (replaces Cloud Functions so Gather runs on the free plan).
+final gatherBackendProvider = Provider<GatherBackend>((ref) {
+  final auth = ref.watch(firebaseAuthProvider);
+  final db = ref.watch(firestoreProvider);
+  return GatherBackend(db, () {
+    final u = auth.currentUser;
+    if (u == null) return null;
+    return Ctx(db: db, uid: u.uid, email: u.email, emailVerified: u.emailVerified);
+  });
+});
 
-/// Thin wrapper around HTTPS callables that maps every failure to [AppException].
+final callablesProvider = Provider<Callables>((ref) => Callables(ref.watch(gatherBackendProvider)));
+
+/// Runs a named backend action and maps every failure to [AppException].
 class Callables {
-  Callables(this._functions);
-  final FirebaseFunctions _functions;
+  Callables(this.backend);
+  final GatherBackend backend;
 
   Future<Map<String, dynamic>> call(String name, [Map<String, dynamic> data = const {}]) async {
     try {
-      final res = await _functions.httpsCallable(name, options: HttpsCallableOptions(timeout: const Duration(seconds: 60))).call<dynamic>(data);
-      final d = res.data;
-      if (d is Map) return Map<String, dynamic>.from(d);
-      return <String, dynamic>{};
+      return await backend.call(name, data);
     } catch (e) {
       throw AppException.from(e);
     }

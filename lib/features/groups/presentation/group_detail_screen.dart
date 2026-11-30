@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/utils/inline_image.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/avatars.dart';
@@ -91,7 +92,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> with Sing
                   background: Container(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.margin, 96, AppSpacing.margin, 56),
                     decoration: BoxDecoration(
-                      image: g.photoUrl == null ? null : DecorationImage(image: NetworkImage(g.photoUrl!), fit: BoxFit.cover, opacity: 0.18),
+                      image: photoProvider(g.photoUrl) == null ? null : DecorationImage(image: photoProvider(g.photoUrl)!, fit: BoxFit.cover, opacity: 0.18),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

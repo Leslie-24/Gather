@@ -18,7 +18,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-    - functions/**
+    - rules-tests/**
 
 linter:
   # The lint rules applied to this project can be customized in the

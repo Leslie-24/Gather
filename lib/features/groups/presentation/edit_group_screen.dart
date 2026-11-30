@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/utils/inline_image.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/cards.dart';
@@ -75,7 +76,7 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
   }
 
   Future<void> _pickCover() async {
-    final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 80);
+    final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 720, maxHeight: 720, imageQuality: 60);
     if (x == null || !mounted) return;
     await runAction(context, () => ref.read(groupRepositoryProvider).uploadCover(widget.groupId, File(x.path)), success: 'Cover updated.');
   }
@@ -101,7 +102,7 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
                   padding: EdgeInsets.zero,
                   child: SizedBox(
                     height: 140,
-                    child: g.photoUrl == null
+                    child: photoProvider(g.photoUrl) == null
                         ? Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -111,7 +112,7 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
                               ],
                             ),
                           )
-                        : Image.network(g.photoUrl!, fit: BoxFit.cover, width: double.infinity),
+                        : Image(image: photoProvider(g.photoUrl)!, fit: BoxFit.cover, width: double.infinity),
                   ),
                 ),
                 const SizedBox(height: 20),

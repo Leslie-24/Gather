@@ -9,8 +9,9 @@ import '../../events/domain/event_models.dart';
 import '../domain/event_task.dart';
 
 class TaskRepository {
-  TaskRepository(this._db);
+  TaskRepository(this._db, this._fn);
   final FirebaseFirestore _db;
+  final Callables _fn;
 
   CollectionReference<Json> get _col => _db.collection('eventTasks');
 
@@ -39,28 +40,31 @@ class TaskRepository {
     DateTime? dueAt,
     String priority = 'normal',
   }) async {
+    final data = {
+      'occurrenceId': occ.id,
+      'eventId': occ.eventId,
+      'groupId': occ.groupId,
+      'eventTitle': occ.title,
+      'eventStartAt': Timestamp.fromDate(occ.start),
+      'title': title.trim(),
+      'notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
+      'assigneeId': assigneeId,
+      'assigneeName': assigneeName,
+      'dueAt': dueAt == null ? null : Timestamp.fromDate(dueAt),
+      'priority': priority,
+      'completed': false,
+      'createdBy': uid,
+      'updatedBy': uid,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    final DocumentReference<Json> ref;
     try {
-      await _col.add({
-        'occurrenceId': occ.id,
-        'eventId': occ.eventId,
-        'groupId': occ.groupId,
-        'eventTitle': occ.title,
-        'eventStartAt': Timestamp.fromDate(occ.start),
-        'title': title.trim(),
-        'notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
-        'assigneeId': assigneeId,
-        'assigneeName': assigneeName,
-        'dueAt': dueAt == null ? null : Timestamp.fromDate(dueAt),
-        'priority': priority,
-        'completed': false,
-        'createdBy': uid,
-        'updatedBy': uid,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      ref = await _col.add(data);
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterTaskWrite(groupId: occ.groupId, occurrenceId: occ.id, taskId: ref.id, after: data);
   }
 
   Future<void> update(
@@ -73,20 +77,30 @@ class TaskRepository {
     DateTime? dueAt,
     required String priority,
   }) async {
+    final changes = {
+      'title': title.trim(),
+      'notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
+      'assigneeId': assigneeId,
+      'assigneeName': assigneeName,
+      'dueAt': dueAt == null ? null : Timestamp.fromDate(dueAt),
+      'priority': priority,
+      'updatedBy': uid,
+      'updatedAt': FieldValue.serverTimestamp(),
+      // A new deadline deserves new due-soon / overdue alerts.
+      if (dueAt?.millisecondsSinceEpoch != t.dueAt?.millisecondsSinceEpoch) ...{'dueSoonNotified': false, 'overdueNotified': false},
+    };
     try {
-      await _col.doc(t.id).update({
-        'title': title.trim(),
-        'notes': (notes ?? '').trim().isEmpty ? null : notes!.trim(),
-        'assigneeId': assigneeId,
-        'assigneeName': assigneeName,
-        'dueAt': dueAt == null ? null : Timestamp.fromDate(dueAt),
-        'priority': priority,
-        'updatedBy': uid,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      await _col.doc(t.id).update(changes);
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterTaskWrite(
+      groupId: t.groupId,
+      occurrenceId: t.occurrenceId,
+      taskId: t.id,
+      before: {'assigneeId': t.assigneeId},
+      after: {...changes, 'completed': t.completed, 'eventTitle': t.eventTitle},
+    );
   }
 
   Future<void> setCompleted(EventTask t, {required bool completed, required String uid, required String name}) async {
@@ -102,18 +116,20 @@ class TaskRepository {
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterTaskWrite(groupId: t.groupId, occurrenceId: t.occurrenceId);
   }
 
-  Future<void> delete(String taskId) async {
+  Future<void> delete(EventTask t) async {
     try {
-      await _col.doc(taskId).delete();
+      await _col.doc(t.id).delete();
     } catch (e) {
       throw AppException.from(e);
     }
+    await _fn.backend.hooks.afterTaskWrite(groupId: t.groupId, occurrenceId: t.occurrenceId);
   }
 }
 
-final taskRepositoryProvider = Provider<TaskRepository>((ref) => TaskRepository(ref.watch(firestoreProvider)));
+final taskRepositoryProvider = Provider<TaskRepository>((ref) => TaskRepository(ref.watch(firestoreProvider), ref.watch(callablesProvider)));
 
 final occurrenceTasksProvider = StreamProvider.family<List<EventTask>, ({String groupId, String occurrenceId})>(
   (ref, k) => ref.watch(taskRepositoryProvider).watchForOccurrence(k.groupId, k.occurrenceId),

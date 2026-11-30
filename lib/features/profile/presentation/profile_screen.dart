@@ -39,7 +39,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
     if (src == null) return;
-    final x = await ImagePicker().pickImage(source: src, maxWidth: 800, maxHeight: 800, imageQuality: 85);
+    final x = await ImagePicker().pickImage(source: src, maxWidth: 256, maxHeight: 256, imageQuality: 70);
     if (x == null || !context.mounted) return;
     await runAction(context, () => ref.read(authRepositoryProvider).uploadAvatar(uid, File(x.path)), success: 'Profile picture updated.');
   }

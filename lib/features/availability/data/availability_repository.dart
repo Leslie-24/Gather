@@ -22,6 +22,11 @@ class AvailabilityRepository {
     } catch (e) {
       throw AppException.from(e);
     }
+    // Refresh open "find a time" polls in my groups with the new windows.
+    try {
+      final mine = await _db.collection('memberships').where('userId', isEqualTo: uid).get();
+      await _fn.backend.availability.recomputeOpenProposalsFor(mine.docs.map((d) => d.data()['groupId'] as String).toList());
+    } catch (_) {}
   }
 
   Stream<List<AvailabilityProposal>> watchProposals(String groupId) => _db
@@ -54,6 +59,9 @@ class AvailabilityRepository {
     } catch (e) {
       throw AppException.from(e);
     }
+    try {
+      await _fn.backend.availability.recomputeProposal(p.id);
+    } catch (_) {}
   }
 
   Future<String> createProposal({

@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -36,13 +35,6 @@ Future<FirebaseBootstrap> initFirebase() async {
     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     return true;
   };
-
-  // App Check: Play Integrity for release, debug provider for development.
-  try {
-    await FirebaseAppCheck.instance.activate(providerAndroid: kDebugMode ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider());
-  } catch (e) {
-    debugPrint('App Check not activated: $e');
-  }
 
   await TimezoneService.localTimezone();
   return const FirebaseBootstrap(configured: true);

@@ -164,7 +164,7 @@ class _TaskEditorState extends ConsumerState<_TaskEditor> {
                 onPressed: () async {
                   if (!await confirmDialog(context, title: 'Delete task?', message: widget.task!.title, confirm: 'Delete', destructive: true)) return;
                   if (!context.mounted) return;
-                  final done = await runAction(context, () => ref.read(taskRepositoryProvider).delete(widget.task!.id).then((_) => true));
+                  final done = await runAction(context, () => ref.read(taskRepositoryProvider).delete(widget.task!).then((_) => true));
                   if (done == true && context.mounted) Navigator.pop(context);
                 },
               ),
