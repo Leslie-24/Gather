@@ -151,8 +151,6 @@ class Maintenance {
           'e': tsMs(d.data()['endAt']),
           'occ': d.data()['occurrenceId'],
           'role': d.data()['role'],
-          'title': d.data()['title'] ?? '',
-          'groupName': d.data()['groupName'] ?? '',
           'groupId': d.data()['groupId'] ?? '',
         },
     };

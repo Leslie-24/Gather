@@ -13,7 +13,7 @@ flutter test
 cd rules-tests && npm install && npm test
 
 # On-device end-to-end (Android emulator/device + Firebase emulators)
-cd rules-tests && npx firebase emulators:start --only auth,firestore --project demo-gather --config ../firebase.json
+cd rules-tests && npx.cmd firebase emulators:start --only auth,firestore --project demo-gather --config ../firebase.json
 flutter test integration_test
 ```
 
@@ -23,7 +23,7 @@ flutter test integration_test
 | --- | --- |
 | `flutter analyze` | **No issues found** |
 | `flutter test` | **98 passed**: 43 app unit/widget tests, 30 backend logic tests, 25 backend service tests |
-| `rules-tests` (Vitest + Firestore emulator) | **29 passed** |
+| `rules-tests` (Vitest + Firestore emulator) | **30 passed** |
 | `flutter build apk --release` | **built**, `app-release.apk` 74.1 MB, package `com.gatherapp.mobile`, minSdk 24 |
 | `integration_test/app_test.dart` | written; **not executed**: no Android emulator/device in this environment |
 

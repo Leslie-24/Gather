@@ -7,10 +7,10 @@ security rules and indexes. There is no server code.
 
 ```bash
 cd rules-tests
-npm install                                   # first time only (provides the Firebase CLI)
-npx firebase login
-npx firebase use --add                        # choose your project
-npx firebase deploy --only firestore --config ../firebase.json
+npm.cmd install                                 # first time only (provides the Firebase CLI)
+npx.cmd firebase login
+npx.cmd firebase use --add                        # choose your project
+npx.cmd firebase deploy --only firestore --config ../firebase.json
 ```
 
 Redeploy after every change to `firebase/firestore.rules` or `firebase/firestore.indexes.json`.

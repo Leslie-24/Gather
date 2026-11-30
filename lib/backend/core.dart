@@ -38,12 +38,15 @@ String membershipId(String groupId, String userId) => '${groupId}_$userId';
 
 /// A business-rule failure. Mapped to a user-facing message by AppException.
 class BackendError implements Exception {
-  const BackendError(this.code, this.message, {this.conflicts = const []});
+  const BackendError(this.code, this.message, {this.conflicts = const [], this.subject});
   final String code;
   final String message;
 
   /// Populated for code == 'schedule-conflict'.
   final List<Json> conflicts;
+
+  /// Who is busy ("You", "Elena", …), for re-wording conflict messages.
+  final String? subject;
 
   @override
   String toString() => message;

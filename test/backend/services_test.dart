@@ -155,6 +155,11 @@ void main() {
         expect(e.message, contains('Family lunch'));
         expect(e.conflicts.single['groupName'], 'Family');
       }
+      // The lock document itself holds times only — no titles or group names.
+      final items = (await w.db.collection('userSchedulingLocks').doc('elena').get()).data()!['items'] as Map;
+      for (final it in items.values) {
+        expect((it as Map).keys.toSet(), {'s', 'e', 'occ', 'role', 'groupId'});
+      }
     });
 
     test('every occurrence of a recurring series is checked', () async {

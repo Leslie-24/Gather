@@ -48,7 +48,11 @@ service cloud.firestore {
 
     // ---------- users ----------
     match /users/{userId} {
-      allow read: if signedIn();
+      // A profile can be fetched by id (ids are only learned by sharing a group)
+      // or found by exact email for invitations — one result at a time, so the
+      // user list cannot be enumerated.
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 1;
       allow create: if signedIn() && uid() == userId
         && onlyKeys(['displayName', 'email', 'photoUrl', 'bio', 'phone', 'timezone', 'notificationPrefs', 'createdAt', 'updatedAt'])
         && str(req().displayName, 1, 80)
@@ -85,9 +89,11 @@ service cloud.firestore {
     }
 
     // ---------- scheduling locks (conflict detection) ----------
-    // One document per user holding the time ranges of their active
-    // responsibilities. Assignment transactions read + write it so concurrent
-    // bookings of the same person serialize (see lib/backend/schedule_book.dart).
+    // One document per user holding ONLY the time ranges of their active
+    // responsibilities (no titles or group names). Assignment transactions
+    // read + write it so concurrent bookings of the same person serialize
+    // (see lib/backend/schedule_book.dart). Reading needs the user's id, which
+    // is only visible to people who share a group with them.
     match /userSchedulingLocks/{userId} {
       allow read: if signedIn();
       allow create, update: if signedIn() && onlyKeys(['items', 'updatedAt']) && req().items is map && req().items.size() <= 600;

@@ -33,8 +33,11 @@ Last updated: 2026-11-30
 - **Trust**: with no server, a group member running a *modified* app could corrupt derived data in their own group
   (counters, rescue flags, the agenda index). The rules still prevent touching other groups, assigning other
   people, or editing schedules without organiser/admin rights.
-- **Privacy**: lock documents (titles and times of each person's responsibilities) are readable by any signed-in
-  user, because conflict checks need them across groups.
+- **Privacy**: lock documents hold only *times* (no titles or group names). Conflict messages show the clashing
+  event's name only to members of its group; others see "another commitment". User ids cannot be enumerated (the
+  user list is not queryable), so a lock, availability or profile can only be read by someone who knows the id,
+  i.e. who shares or shared a group with that person. The remaining exposure is that such a person can see
+  *when* you are busy in other groups, which cross-group conflict detection inherently needs.
 - Availability "busy" time uses responsibilities from all groups plus "going" RSVPs in the same group only.
 
 ## Not done / next steps

@@ -18,6 +18,7 @@ import {
   getDoc,
   getDocs,
   increment,
+  limit,
   query,
   runTransaction,
   serverTimestamp,
@@ -94,6 +95,15 @@ const as = (uid: string, email = `${uid}@example.com`, verified = true): Firesto
 /* ------------------------------------------------------------------ */
 
 describe("users & inbox notifications", () => {
+  it("profiles can be fetched by id or exact email, but the user list cannot be enumerated", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => setDoc(doc(ctx.firestore(), "users/ann"), { displayName: "Ann", email: "ann@example.com" }));
+    const db = as("x");
+    await assertSucceeds(getDoc(doc(db, "users/ann")));
+    await assertSucceeds(getDocs(query(collection(db, "users"), where("email", "==", "ann@example.com"), limit(1))));
+    await assertFails(getDocs(collection(db, "users")));
+    await assertFails(getDocs(query(collection(db, "users"), limit(50))));
+  });
+
   it("lets users create and edit only their own profile", async () => {
     await assertSucceeds(setDoc(doc(as("x"), "users/x"), { displayName: "X", email: "x@example.com", photoUrl: "data:image/jpeg;base64,AAAA", createdAt: serverTimestamp() }));
     await assertFails(setDoc(doc(as("x"), "users/other"), { displayName: "X", email: "x@example.com" }));

@@ -38,10 +38,10 @@ Do **not** enable Storage or Functions. The console will ask you to upgrade for 
 The Firebase CLI is free and needs no billing. It is already installed in `rules-tests/node_modules`.
 
 ```bash
-cd rules-tests && npm install            # first time only
-npx firebase login
-npx firebase use --add                   # pick your project, alias "default" (writes ../.firebaserc)
-npx firebase deploy --only firestore --config ../firebase.json
+cd rules-tests && npm.cmd install            # first time only
+npx.cmd firebase login
+npx.cmd firebase use --add                   # pick your project, alias "default" (writes ../.firebaserc)
+npx.cmd firebase deploy --only firestore --config ../firebase.json
 ```
 
 You can also install the CLI globally (`npm install -g firebase-tools`) and run `firebase deploy --only firestore`
@@ -72,7 +72,7 @@ until the daily reset. Nothing is ever charged.
 ## 6. Local development with emulators
 
 ```bash
-cd rules-tests && npx firebase emulators:start --only auth,firestore --project demo-gather --config ../firebase.json
+cd rules-tests && npx.cmd firebase emulators:start --only auth,firestore --project demo-gather --config ../firebase.json
 ```
 
 `demo-*` project ids need no login. See TESTING.md for the integration test.

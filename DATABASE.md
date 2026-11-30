@@ -12,7 +12,7 @@ and which fields.
 
 | Collection | Id | Written by | Purpose / key fields |
 | --- | --- | --- | --- |
-| `users` | uid | self | `displayName, email, photoUrl (inline JPEG data URI), bio, phone, timezone, notificationPrefs{push,events,responsibilities,tasks,announcements,availability,reports,groups}` |
+| `users` | uid | self (anyone signed in may fetch one profile by id, or search by exact email with limit 1; listing is denied) | `displayName, email, photoUrl (inline JPEG data URI), bio, phone, timezone, notificationPrefs{push,events,responsibilities,tasks,announcements,availability,reports,groups}` |
 | `users/{uid}/notifications` | auto / dedupe key | any co-member (create only); owner marks read | `type, category, title, body, route, groupId, senderId, read, createdAt` |
 | `groups` | auto | creator; admins edit details; members bump `memberCount` / reliability badge | `name, type, description, photoUrl, ownerId, memberCount, reliabilityScore, reliabilityUpdatedAt, settings{confirmationLeadHours, membersCanCreateEvents}` |
 | `memberships` | `{groupId}_{uid}` | self (joining with a valid invitation, or as creator), admins (roles, removal) | `groupId, userId, role(owner/admin/member), displayName, photoUrl, email, groupName, groupType, inviteId, joinedAt`. The source of truth for authorisation |
@@ -20,7 +20,7 @@ and which fields.
 | `events` | auto | members (if the group allows) | Series: `groupId, title, description, location, startAt, endAt, timezone, recurrence{freq, interval, byWeekday[], until, count}, primaryId, backupId, reminderMinutes[], status, horizonEnd, createdBy` |
 | `eventOccurrences` | `{eventId}_{originalStartMs}` | organiser/admins (schedule); members (rescue flags, counters, claim/handover for themselves, missed) | Instances: times, `status (upcoming/completed/cancelled/missed)`, `primaryId/Name, backupId/Name, responsibilityStatus (awaiting_confirmation/confirmed/at_risk/replacement_needed/reassigned), confirmationDeadline, confirmedAt, confirmedOnTime, rescue{…}, pendingHandoverId, isException`, counters |
 | `responsibilities` | `{occurrenceId}_{primary\|backup}` | members (written with the occurrence) | Personal index for the agenda: `userId, occurrenceId, eventId, groupId, groupName, title, location, role, startAt, endAt, status, active` |
-| `userSchedulingLocks` | uid | any signed-in member (in assignment transactions) | `items{ "{occId}_{role}": {s, e, occ, role, title, groupName, groupId} }`. Each person's active responsibility time ranges, used for conflict detection |
+| `userSchedulingLocks` | uid | any signed-in member (in assignment transactions) | `items{ "{occId}_{role}": {s, e, occ, role, groupId} }`. Each person's active responsibility time ranges (times only, no titles), used for conflict detection |
 | `responsibilityHandovers` | auto | holder requests; target accepts/rejects | `occurrenceId, role, fromUserId, toUserId, reason, status(pending/accepted/rejected/cancelled/expired), responseNote` |
 | `eventAttendance` | `{occurrenceId}_{uid}` | self (RSVP with event copies); reporter (attended / walk-ins) | `rsvp(going/maybe/declined), attended, walkIn`, copies `title, groupName, location, startAt, endAt` |
 | `eventTasks` | auto | managers; assignee toggles completion | `occurrenceId, groupId, title, notes, assigneeId/Name, dueAt, priority, completed, completedBy/At, dueSoonNotified, overdueNotified` |

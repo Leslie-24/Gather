@@ -7,6 +7,7 @@ import 'groups.dart';
 import 'hooks.dart';
 import 'maintenance.dart';
 import 'reports.dart';
+import 'schedule_book.dart';
 import 'responsibilities.dart';
 
 typedef Handler = Future<Json> Function(Ctx c, Json data);
@@ -64,7 +65,34 @@ class GatherBackend {
   Future<Json> call(String name, [Json data = const {}]) async {
     final h = handlers[name];
     if (h == null) throw BackendError('not-found', 'Unknown action $name.');
-    return h(ctx, data);
+    final c = ctx;
+    try {
+      return await h(c, data);
+    } on BackendError catch (e) {
+      if (e.code != 'schedule-conflict' || e.conflicts.isEmpty) rethrow;
+      throw await describeConflicts(c, e);
+    }
+  }
+
+  /// Lock documents hold times only. Fill in the clashing event's title and
+  /// group when — and only when — the caller may read that occurrence (i.e.
+  /// is a member of its group); otherwise it stays "another commitment".
+  static Future<BackendError> describeConflicts(Ctx c, BackendError e) async {
+    final out = <Json>[];
+    for (final conflict in e.conflicts) {
+      final x = Json.of(conflict);
+      try {
+        final o = await c.doc(Col.occurrences, x['occurrenceId'] as String).get();
+        if (o.exists) {
+          x['title'] = o.data()!['title'] ?? '';
+          x['groupName'] = o.data()!['groupName'] ?? '';
+        }
+      } catch (_) {
+        // Not a member of that group: keep the details private.
+      }
+      out.add(x);
+    }
+    return conflictError(out, e.subject ?? 'This member');
   }
 
   Hooks get hooks => Hooks(ctx);

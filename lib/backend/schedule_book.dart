@@ -56,8 +56,8 @@ class ScheduleBook {
           out.add({
             'userId': uid,
             'occurrenceId': occ,
-            'title': it['title'] ?? '',
-            'groupName': it['groupName'] ?? '',
+            'title': '',
+            'groupName': '',
             'groupId': it['groupId'] ?? '',
             'role': it['role'] ?? 'primary',
             'startAt': s,
@@ -97,7 +97,10 @@ class ScheduleBook {
     if (uid == null) return;
     final items = _items[uid];
     if (items == null) throw StateError('Lock for $uid not loaded');
-    items[key] = {'s': s, 'e': e, 'occ': occId, 'role': role, 'title': title, 'groupName': groupName, 'groupId': groupId};
+    // Times only: titles and group names stay in the group's own documents, which
+    // only its members can read. The conflict message is completed afterwards
+    // (GatherBackend.call) for events the caller is allowed to see.
+    items[key] = {'s': s, 'e': e, 'occ': occId, 'role': role, 'groupId': groupId};
     _dirty.add(uid);
   }
 
@@ -128,8 +131,10 @@ String formatConflictMessage(List<Json> conflicts, String name) {
   final e = DateTime.fromMillisecondsSinceEpoch(c['endAt'] as int);
   final more = conflicts.length > 1 ? ' (+${conflicts.length - 1} more)' : '';
   final verb = name == 'You' ? 'are' : 'is';
-  return '$name $verb already responsible for "${c['title']}" in ${c['groupName']} (${f.format(s)} – ${DateFormat('h:mm a').format(e)})$more.';
+  final title = c['title'] as String? ?? '';
+  final what = title.isEmpty ? 'another commitment' : '"$title" in ${c['groupName']}';
+  return '$name $verb already responsible for $what (${f.format(s)} – ${DateFormat('h:mm a').format(e)})$more.';
 }
 
 BackendError conflictError(List<Json> conflicts, String name) =>
-    BackendError('schedule-conflict', formatConflictMessage(conflicts, name), conflicts: conflicts.take(10).toList());
+    BackendError('schedule-conflict', formatConflictMessage(conflicts, name), conflicts: conflicts.take(10).toList(), subject: name);
