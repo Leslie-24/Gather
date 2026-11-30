@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +39,9 @@ class ProfileScreen extends ConsumerWidget {
     if (src == null) return;
     final x = await ImagePicker().pickImage(source: src, maxWidth: 256, maxHeight: 256, imageQuality: 70);
     if (x == null || !context.mounted) return;
-    await runAction(context, () => ref.read(authRepositoryProvider).uploadAvatar(uid, File(x.path)), success: 'Profile picture updated.');
+    final bytes = await x.readAsBytes();
+    if (!context.mounted) return;
+    await runAction(context, () => ref.read(authRepositoryProvider).uploadAvatar(uid, bytes), success: 'Profile picture updated.');
   }
 
   @override

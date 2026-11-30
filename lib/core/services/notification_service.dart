@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -137,10 +138,13 @@ class NotificationService {
     _initialised = true;
     _router = router;
     ensureTimezones();
-    await initLocalNotifications(_plugin, onTap: _open);
-    final launch = await _plugin.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp == true) {
-      Future.delayed(const Duration(milliseconds: 600), () => _open(launch!.notificationResponse?.payload));
+    // Browsers (web preview): in-app inbox and maintenance only, no system notifications.
+    if (!kIsWeb) {
+      await initLocalNotifications(_plugin, onTap: _open);
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp == true) {
+        Future.delayed(const Duration(milliseconds: 600), () => _open(launch!.notificationResponse?.payload));
+      }
     }
     _lifecycle = AppLifecycleListener(onResume: () => _maintain());
     _timer = Timer.periodic(const Duration(minutes: 15), (_) => _maintain(force: true));
@@ -168,6 +172,7 @@ class NotificationService {
     } catch (_) {}
     final db = _ref.read(firestoreProvider);
     _inbox = db.collection('users').doc(uid).collection('notifications').orderBy('createdAt', descending: true).limit(20).snapshots().listen((q) async {
+      if (kIsWeb) return;
       try {
         await deliverInbox(db, uid, _plugin, docs: q.docs);
       } catch (e) {
@@ -197,6 +202,7 @@ class NotificationService {
   /// Reminders for my upcoming responsibilities and "going" RSVPs, using each
   /// event's reminder settings. Rescheduled whenever the agenda changes.
   Future<void> _scheduleReminders(List<AgendaItem> items) async {
+    if (kIsWeb) return;
     try {
       final user = _ref.read(currentUserProvider).asData?.value;
       if (user != null && (!user.prefs.push || !user.prefs.events)) {
@@ -247,6 +253,7 @@ class NotificationService {
   }
 
   Future<void> _cancelReminders(Set<int> keep) async {
+    if (kIsWeb) return;
     final pending = await _plugin.pendingNotificationRequests();
     for (final p in pending) {
       if (p.id >= reminderIdBase && !keep.contains(p.id)) await _plugin.cancel(id: p.id);

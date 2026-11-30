@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -144,8 +144,8 @@ class AuthRepository {
   }
 
   /// Stores a small (already downscaled) JPEG inline as a data URI.
-  Future<String> uploadAvatar(String uid, File file) async {
-    final uri = await fileToDataUri(file);
+  Future<String> uploadAvatar(String uid, Uint8List bytes) async {
+    final uri = bytesToDataUri(bytes);
     try {
       await _db.collection('users').doc(uid).update({'photoUrl': uri, 'updatedAt': FieldValue.serverTimestamp()});
     } catch (e) {

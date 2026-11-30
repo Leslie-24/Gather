@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -37,9 +36,8 @@ ImageProvider? photoProvider(String? url) {
   return CachedNetworkImageProvider(url);
 }
 
-/// Reads an already-downscaled picked image and returns it as a data URI.
-Future<String> fileToDataUri(File file) async {
-  final bytes = await file.readAsBytes();
+/// Turns an already-downscaled picked image into a data URI.
+String bytesToDataUri(Uint8List bytes) {
   if (bytes.length > maxInlineImageBytes) {
     throw const AppException('That photo is too large. Please choose a smaller image.');
   }

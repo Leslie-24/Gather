@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,8 +87,8 @@ class GroupRepository {
   }
 
   /// Stores a downscaled cover JPEG inline (Cloud Storage needs the paid plan).
-  Future<void> uploadCover(String groupId, File file) async {
-    final uri = await fileToDataUri(file);
+  Future<void> uploadCover(String groupId, Uint8List bytes) async {
+    final uri = bytesToDataUri(bytes);
     try {
       await _db.collection('groups').doc(groupId).update({'photoUrl': uri, 'updatedAt': FieldValue.serverTimestamp()});
     } catch (e) {

@@ -20,13 +20,26 @@ final firebaseBootstrapProvider = Provider<FirebaseBootstrap>((ref) => const Fir
 /// when the config file is missing.
 Future<FirebaseBootstrap> initFirebase() async {
   try {
-    await Firebase.initializeApp();
+    if (kIsWeb) {
+      // Browsers have no google-services.json: the web app config comes from
+      // --dart-define-from-file=firebase_web.json (git-ignored; see README).
+      final options = webFirebaseOptions();
+      if (options == null) return const FirebaseBootstrap(configured: false, error: 'Missing firebase_web.json (web config)');
+      await Firebase.initializeApp(options: options);
+    } else {
+      await Firebase.initializeApp();
+    }
   } catch (e) {
     return FirebaseBootstrap(configured: false, error: e.toString());
   }
 
   // Offline persistence for realtime screens.
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 50 * 1024 * 1024);
+
+  if (kIsWeb) {
+    await TimezoneService.localTimezone();
+    return const FirebaseBootstrap(configured: true); // Crashlytics is mobile-only
+  }
 
   // Crashlytics: capture Flutter and async errors in release builds.
   await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(!kDebugMode);
@@ -38,4 +51,23 @@ Future<FirebaseBootstrap> initFirebase() async {
 
   await TimezoneService.localTimezone();
   return const FirebaseBootstrap(configured: true);
+}
+
+/// Web app config (Firebase console → Project settings → Your apps → Web app).
+/// These values identify the project; they are not secrets, but they are kept
+/// out of git to match the Android setup.
+FirebaseOptions? webFirebaseOptions() {
+  const apiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
+  const appId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
+  const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  const senderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+  if (apiKey.isEmpty || appId.isEmpty || projectId.isEmpty) return null;
+  return const FirebaseOptions(
+    apiKey: apiKey,
+    appId: appId,
+    projectId: projectId,
+    messagingSenderId: senderId,
+    authDomain: '$projectId.firebaseapp.com',
+    storageBucket: '$projectId.firebasestorage.app',
+  );
 }

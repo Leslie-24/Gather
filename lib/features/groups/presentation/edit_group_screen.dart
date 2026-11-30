@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -78,7 +76,9 @@ class _EditGroupScreenState extends ConsumerState<EditGroupScreen> {
   Future<void> _pickCover() async {
     final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 720, maxHeight: 720, imageQuality: 60);
     if (x == null || !mounted) return;
-    await runAction(context, () => ref.read(groupRepositoryProvider).uploadCover(widget.groupId, File(x.path)), success: 'Cover updated.');
+    final bytes = await x.readAsBytes();
+    if (!mounted) return;
+    await runAction(context, () => ref.read(groupRepositoryProvider).uploadCover(widget.groupId, bytes), success: 'Cover updated.');
   }
 
   @override

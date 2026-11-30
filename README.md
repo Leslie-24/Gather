@@ -68,6 +68,16 @@ cd rules-tests && npm install && cd ..     # only for the security-rules tests /
 
 Without `android/app/google-services.json` the app still builds and opens a "Firebase setup required" screen.
 
+### Run it on a computer (Chrome)
+
+1. Firebase console → Project settings → **Your apps → Add app → Web** (`</>`), nickname "Gather Web". Skip hosting.
+2. Copy `firebase_web.example.json` to `firebase_web.json` and paste the `apiKey` and `appId` the console shows.
+   That file is git-ignored.
+3. `flutter run -d chrome --dart-define-from-file=firebase_web.json`
+
+In the browser everything works except Android system notifications and the background worker. Notifications
+still appear in the in-app bell, and the maintenance pass runs while the tab is open.
+
 ## Development commands
 
 ```bash

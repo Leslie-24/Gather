@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,7 @@ class _GatherAppState extends ConsumerState<GatherApp> {
     if (ref.read(firebaseBootstrapProvider).configured) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(notificationServiceProvider).init(ref.read(routerProvider));
-        registerBackgroundSync();
+        if (!kIsWeb) registerBackgroundSync();
         FirebaseAnalytics.instance.logAppOpen();
       });
     }

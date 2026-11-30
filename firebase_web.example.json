@@ -1,0 +1,6 @@
+{
+  "FIREBASE_WEB_API_KEY": "paste apiKey here",
+  "FIREBASE_WEB_APP_ID": "paste appId here (1:763419124261:web:...)",
+  "FIREBASE_PROJECT_ID": "gather-2b999",
+  "FIREBASE_MESSAGING_SENDER_ID": "763419124261"
+}
