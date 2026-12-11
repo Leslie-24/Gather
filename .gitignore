@@ -75,3 +75,6 @@ android/local.properties
 
 # Web app config for running in a browser (copy firebase_web.example.json)
 firebase_web.json
+
+# Local release artifacts (APK + demo video are attached to the GitHub Release, not committed)
+release/

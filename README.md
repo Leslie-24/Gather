@@ -1,110 +1,192 @@
-# Gather
+<p align="center">
+  <img src="docs/poster.png" alt="Gather — coordinate with calm" width="100%">
+</p>
 
-Calm, accountable coordination for families, church choirs, cooperatives and class committees.
-Gather is a Flutter + Firebase Android app that runs entirely on the **free Firebase Spark plan**:
-no Cloud Functions, no Cloud Storage, no billing account.
+<h1 align="center">Gather</h1>
+
+<p align="center">
+  <b>Calm, accountable coordination for families, church choirs, cooperatives and class committees: one agenda across all your groups, with clear responsibilities and no double-booking.</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white" alt="Flutter">
+  <img src="https://img.shields.io/badge/Dart-3.13-0175C2?logo=dart&logoColor=white" alt="Dart">
+  <img src="https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black" alt="Firebase">
+  <img src="https://img.shields.io/badge/State-Riverpod%203-00B4AB" alt="Riverpod">
+  <img src="https://img.shields.io/badge/Navigation-GoRouter-6E40C9" alt="GoRouter">
+  <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/Cost-Free%20Spark%20plan-2E7D32" alt="Free plan">
+</p>
+
+<p align="center">
+  <a href="#demo">Demo</a> ·
+  <a href="#download">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#how-it-is-built">How it is built</a> ·
+  <a href="#run-it-yourself">Run it yourself</a> ·
+  <a href="#author">Author</a>
+</p>
+
+---
+
+## Demo
+
+[![Watch the demo](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
+
+One full journey: sign up → create a group and invite members → schedule a recurring event with a lead and a backup →
+the app blocks a double-booking across groups → hand over a responsibility → tick off tasks → file the completion report
+→ check the reliability dashboard.
+
+## Download
+
+<table>
+  <tr>
+    <td>
+      <a href="https://github.com/Leslie-24/Gather/releases/latest"><img src="https://img.shields.io/badge/Download-APK%20v1.0.0-1F3A2D?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK"></a>
+      <br><br>
+      Android 7.0 or newer. Open the APK on your phone and allow <i>Install unknown apps</i> when asked.
+    </td>
+    <td align="center">
+      <img src="docs/download-qr.png" width="150" alt="QR code to the download"><br>
+      <sub>Scan to download</sub>
+    </td>
+  </tr>
+</table>
 
 ## Features
 
-| Area | What it does |
+**Groups and people**
+- Sign up, log in, email verification, password reset, profile photo, account deletion
+- Groups for families, choirs, cooperatives and class committees, with owner / admin / member roles
+- Invite by 8-character code, shareable link or email; leave, remove, promote and transfer ownership
+
+**Events and your agenda**
+- Events with recurrence (daily, weekly on chosen days, monthly, until a date or a number of times)
+- Edit one occurrence or the whole series; RSVP; month, week and day calendars
+- **Cross-group conflict detection**: nobody can be made responsible for two overlapping events, even in different
+  groups. It stays correct when two people book the same person at the same moment
+- **Unified agenda**: everything you lead, back up, attend or must do, across all your groups
+
+**Seven accountability features**
+1. **Responsibility handover**: request, accept or decline, with a conflict re-check and full history
+2. **Event task checklist**: assign tasks with deadlines and priority, track readiness
+3. **Automatic rescue**: confirmation request, then reminder, then *At Risk*, then the backup and admins are alerted, then *Replacement Needed*, then someone claims it
+4. **Availability finder**: weekly availability, polls, a heatmap and best-time suggestions that become an event
+5. **Completion reports**: summary, problems, finished and unfinished tasks, attendance, feedback
+6. **Reliability dashboard**: completion, confirmation and attendance rates with an 8-week trend
+7. **Announcement acknowledgment**: who acknowledged, who only saw it, who hasn't opened it
+
+**Notifications**: in-app inbox, Android notifications, on-device event reminders, per-category settings.
+
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/login.png" width="200" alt="Sign in">
+  <img src="screenshots/home.png" width="200" alt="Home">
+  <img src="screenshots/agenda.png" width="200" alt="Unified agenda">
+  <img src="screenshots/calendar.png" width="200" alt="Calendar">
+</p>
+<p align="center">
+  <img src="screenshots/groups.png" width="200" alt="Groups">
+  <img src="screenshots/group.png" width="200" alt="Group detail">
+  <img src="screenshots/event.png" width="200" alt="Event and responsibilities">
+  <img src="screenshots/tasks.png" width="200" alt="RSVP and task checklist">
+</p>
+<p align="center">
+  <img src="screenshots/handover.png" width="200" alt="Handover request">
+  <img src="screenshots/availability.png" width="200" alt="Availability finder">
+  <img src="screenshots/reliability.png" width="200" alt="Reliability dashboard">
+  <img src="screenshots/announcement.png" width="200" alt="Announcement receipts">
+</p>
+<p align="center">
+  <img src="screenshots/notifications.png" width="200" alt="Notifications">
+  <img src="screenshots/profile.png" width="200" alt="Profile">
+</p>
+
+## How it is built
+
+| Layer | Technology |
 | --- | --- |
-| Authentication | Register, login, email verification, password reset, session persistence, protected routes, profile + photo, account deletion |
-| Groups | Create (Family / Church choir / Cooperative / Class committee / Other), edit, invite by 8-char code, share link (`gather://open/join?code=…`) or email, join, leave, remove members, owner / admin / member roles, ownership transfer |
-| Events | Create / view / edit / cancel / delete, recurring (daily, weekly on chosen weekdays, monthly, every *N*, until / count), edit one occurrence or the whole series, reminders, RSVP, month / week / day calendars |
-| Cross-group conflict detection | Blocks overlapping responsibilities across **all** of a member's groups (recurring occurrences, backups, events crossing midnight). Concurrency-safe: a Firestore transaction on each person's scheduling-lock document |
-| Unified agenda | Responsibilities, RSVPs, assigned tasks and pending handovers merged in realtime, filterable by date, group, role and status |
-| 1 · Responsibility handover | Request → explicit acceptance / rejection → conflict re-check → history + notifications |
-| 2 · Event task checklist | Create / edit / delete / assign tasks with deadlines and priority, completion, overdue, readiness progress |
-| 3 · Automatic responsibility rescue | Confirmation request → reminder → **At Risk** → admin + backup escalation → **Replacement Needed** → claim / reassign (**Reassigned**); idempotent, no duplicate notifications |
-| 4 · Group availability finder | Weekly availability, polls with Yes / Maybe / No, heatmap, overlap scoring against existing commitments, best-time suggestions, finalise → creates the event |
-| 5 · Completion & accountability reports | Mark complete, summary, problems, completed / unfinished tasks, attendance, submitter + timestamp, member feedback, history; Upcoming / Completed / Cancelled / Missed |
-| 6 · Reliability dashboard | Totals, completion, confirmation and attendance rates, outstanding / overdue tasks, last-minute replacements, 8-week trend chart — computed from Firestore records |
-| 7 · Announcement acknowledgment | Admin announcements to all or selected members, pin, require acknowledgment, Acknowledged / Seen / Not yet seen tracking, reminders |
-| Notifications | In-app center (read / unread, mark all read, pagination, per-category preferences, deep links) shown as Android system notifications; on-device event reminders |
+| App | Flutter 3.47, Dart 3.13, Material 3, bundled Manrope font, design from Google Stitch ("Botanical Precision") |
+| State management | Riverpod 3 (providers and notifiers, realtime Firestore streams) |
+| Navigation | GoRouter 18: auth guards and a 5-tab shell (Home, Calendar, Agenda, Groups, Profile) |
+| Backend | **Firebase on the free Spark plan**: Authentication and Cloud Firestore, plus Analytics and Crashlytics |
+| Business logic | An on-device backend (`lib/backend/`): Firestore transactions and batches, protected by security rules |
+| Notifications | `flutter_local_notifications`, plus a `workmanager` background task every ~15 min |
+| Tests | 98 Flutter tests (unit, widget, backend services); 30 security-rules tests on the Firestore emulator |
 
-## How it works without a server
+**No paid server.** Everything that would normally live in Cloud Functions runs in the app:
 
-Everything that used to be a Cloud Function now runs in the app (`lib/backend/`), directly against Firestore:
+- **Conflict checks** use a per-person lock document (`userSchedulingLocks/{uid}`) read and written in the same
+  transaction, so simultaneous bookings can't both win. This is tested with three concurrent clients.
+- **Scheduled jobs** (rescue, deadlines, missed events, reminders) run as a maintenance pass on members' devices.
+- **Security** comes from the Firestore rules (`firebase/firestore.rules`), which decide who may write what.
 
-- **Actions** (create event, assign, handover, join group, …) are Firestore transactions/batches. The security rules
-  (`firebase/firestore.rules`) decide who may write what; the app enforces the business rules.
-- **Conflict detection**: `userSchedulingLocks/{uid}` holds each person's active responsibility time ranges. Every
-  assignment transaction reads it, checks for overlap and writes it back, so two simultaneous bookings of the same
-  person cannot both succeed (tested against the emulator with three concurrent clients).
-- **Scheduled jobs** (rescue escalation, task deadlines, missed events, acknowledgment reminders, topping up
-  recurring series, reliability badge) run as a *maintenance pass* on members' devices — on app start, on resume,
-  every 15 minutes while open, and from an Android WorkManager background task (~every 15 min, OS permitting).
-  Each step is claimed in a transaction and notifications use deterministic ids, so several devices running it at
-  once never double-act.
-- **Notifications**: members' apps write to the recipient's `users/{uid}/notifications`; the recipient's device shows
-  new entries as system notifications (foreground listener + background worker). Event reminders are scheduled
-  locally on the device.
-- **Photos** are small JPEG data URIs stored in Firestore (Cloud Storage needs the paid plan for new projects).
+Details: [DATABASE.md](DATABASE.md) · [TESTING.md](TESTING.md) · [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Trade-offs of the free design are listed in [PROGRESS.md](PROGRESS.md).
-
-## Technology
-
-- **Flutter 3.47 / Dart 3.13**, Material 3, Riverpod 3, GoRouter 18, fl_chart, flutter_local_notifications,
-  workmanager, timezone, Manrope (bundled variable font)
-- **Firebase (Spark plan)**: Authentication, Cloud Firestore (offline persistence), Analytics, Crashlytics
-- Tests: `flutter_test`, `fake_cloud_firestore`, `firebase_auth_mocks`, `integration_test`; security rules:
-  Vitest + Firestore emulator + `@firebase/rules-unit-testing` (`rules-tests/`)
-
-Models are hand-written (`fromDoc`) instead of Freezed/json_serializable: they are small, read-only views of Firestore
-documents and this avoids a build_runner step.
-
-## Getting started
-
-```bash
-flutter pub get
-cd rules-tests && npm install && cd ..     # only for the security-rules tests / Firebase CLI
-```
-
-1. Connect Firebase — see [FIREBASE_SETUP.md](FIREBASE_SETUP.md) (`google-services.json`, Email/Password sign-in,
-   deploy rules + indexes). No billing account is needed.
-2. Run on a device: `flutter run`
-3. Build an APK — see [DEPLOYMENT.md](DEPLOYMENT.md).
-
-Without `android/app/google-services.json` the app still builds and opens a "Firebase setup required" screen.
-
-### Run it on a computer (Chrome)
-
-1. Firebase console → Project settings → **Your apps → Add app → Web** (`</>`), nickname "Gather Web". Skip hosting.
-2. Copy `firebase_web.example.json` to `firebase_web.json` and paste the `apiKey` and `appId` the console shows.
-   That file is git-ignored.
-3. `flutter run -d chrome --dart-define-from-file=firebase_web.json`
-
-In the browser everything works except Android system notifications and the background worker. Notifications
-still appear in the in-app bell, and the maintenance pass runs while the tab is open.
-
-## Development commands
-
-```bash
-dart format -l 160 lib test integration_test
-flutter analyze
-flutter test                         # unit, backend-service and widget tests
-cd rules-tests && npm test           # security rules on the Firestore emulator (needs Java)
-flutter build apk --release
-```
-
-## Folder structure
+### Folder structure (feature-first, layered)
 
 ```
 lib/
-  main.dart                      bootstrap (Firebase, Crashlytics, Riverpod)
-  app/                           app.dart, router/ (GoRouter + 5-tab shell), theme/ (design system)
-  backend/                       the on-device backend: groups, events, responsibilities, reports,
-                                 availability, hooks (former triggers), maintenance (former schedules),
-                                 schedule_book (conflict locks), notify, gather_backend (dispatcher)
-  core/                          errors/, services/ (Firebase, notifications, background worker, timezone), utils/, widgets/
-  features/<feature>/{data,domain,presentation}
-    authentication, home, calendar, agenda, groups, events, responsibilities,
-    tasks, availability, announcements, reports, notifications, profile
-firebase/                        firestore.rules, firestore.indexes.json
-rules-tests/                     security-rules tests (Node, Firestore emulator)
-design/                          Google Stitch reference screens + design system (Botanical Precision)
-test/ integration_test/
+├── main.dart                     bootstrap: Firebase, Crashlytics, Riverpod
+├── app/                          app widget, router (GoRouter + 5-tab shell), theme (design system)
+├── backend/                      on-device backend: groups, events, responsibilities, reports,
+│                                 availability, hooks, maintenance, schedule_book (conflict locks)
+├── core/                         errors, services (Firebase, notifications, background worker), utils, widgets
+└── features/<feature>/
+    ├── data/                     repositories + Riverpod providers (Firestore access)
+    ├── domain/                   models
+    └── presentation/             screens and widgets
+        features: authentication, home, calendar, agenda, groups, events, responsibilities,
+                  tasks, availability, announcements, reports, notifications, profile
+firebase/                         firestore.rules, firestore.indexes.json
+rules-tests/                      security-rules tests + demo seed script (Firestore emulator)
+test/  integration_test/          Flutter tests
 ```
 
-Further docs: [DATABASE.md](DATABASE.md) · [TESTING.md](TESTING.md) · [DEPLOYMENT.md](DEPLOYMENT.md) · [PROGRESS.md](PROGRESS.md)
+## Run it yourself
+
+**You need:** Flutter 3.47+, Android Studio or the Android SDK (with an emulator or a phone), Node.js 20+ and Java 17+
+for the Firebase tools.
+
+```bash
+git clone https://github.com/Leslie-24/Gather.git
+cd Gather
+flutter pub get
+```
+
+**Option A — try it with demo data (no Firebase account needed)**
+
+```bash
+cd rules-tests && npm install
+npx firebase emulators:start --only auth,firestore --project gather-2b999 --config ../firebase.json
+# second terminal:
+node rules-tests/scripts/seed-demo.cjs
+flutter run --dart-define=USE_EMULATORS=true
+```
+
+Sign in as **elena@gather.demo / gatherdemo1**. The emulator UI at http://127.0.0.1:4000 shows the data.
+
+**Option B — your own Firebase project (free)**
+
+1. Create a Firebase project (Spark plan), enable **Email/Password** sign-in and create a **Firestore** database.
+2. Add an Android app with package `com.gatherapp.mobile` and put `google-services.json` in `android/app/`.
+3. Deploy the rules and indexes: `cd rules-tests && npx firebase deploy --only firestore --config ../firebase.json`
+4. `flutter run`, or build the APK with `flutter build apk --release`.
+
+On Windows PowerShell use `npx.cmd` / `npm.cmd` if script execution is disabled. Full steps:
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+
+**Tests**
+
+```bash
+flutter analyze
+flutter test
+cd rules-tests && npm test
+```
+
+## Author
+
+**Akariza Gasana Leslie** · Student ID **27413**
+Mobile Programming — AUCA Innovation Center
