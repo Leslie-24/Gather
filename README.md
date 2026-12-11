@@ -32,7 +32,7 @@
 
 ## Demo
 
-[![Watch the demo](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
+[![Watch the demo](https://img.youtube.com/vi/RK4jR4GHJtU/maxresdefault.jpg)](https://www.youtube.com/watch?v=RK4jR4GHJtU)
 
 One full journey: sign up → create a group and invite members → schedule a recurring event with a lead and a backup →
 the app blocks a double-booking across groups → hand over a responsibility → tick off tasks → file the completion report
