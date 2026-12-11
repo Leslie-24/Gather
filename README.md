@@ -123,7 +123,6 @@ the app blocks a double-booking across groups → hand over a responsibility →
 - **Scheduled jobs** (rescue, deadlines, missed events, reminders) run as a maintenance pass on members' devices.
 - **Security** comes from the Firestore rules (`firebase/firestore.rules`), which decide who may write what.
 
-Details: [DATABASE.md](DATABASE.md) · [TESTING.md](TESTING.md) · [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ### Folder structure (feature-first, layered)
 
