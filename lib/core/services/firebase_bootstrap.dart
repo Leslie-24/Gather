@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -33,8 +34,19 @@ Future<FirebaseBootstrap> initFirebase() async {
     return FirebaseBootstrap(configured: false, error: e.toString());
   }
 
-  // Offline persistence for realtime screens.
-  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true, cacheSizeBytes: 50 * 1024 * 1024);
+  // Development only: `--dart-define=USE_EMULATORS=true` talks to the local
+  // Firebase Emulator Suite (10.0.2.2 = the host machine from an Android emulator).
+  const useEmulators = bool.fromEnvironment('USE_EMULATORS');
+
+  // Offline persistence for realtime screens. Must be set BEFORE pointing at the
+  // emulator: assigning settings afterwards would reset the host to production.
+  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: !useEmulators, cacheSizeBytes: 50 * 1024 * 1024);
+
+  if (useEmulators) {
+    const host = String.fromEnvironment('EMULATOR_HOST', defaultValue: kIsWeb ? 'localhost' : '10.0.2.2');
+    await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+    FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+  }
 
   if (kIsWeb) {
     await TimezoneService.localTimezone();
